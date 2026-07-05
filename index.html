@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Myology 3D 근육 해부학 아틀라스 - 모바일 내장형</title>
+<style>
+:root{
+  --bg:#070b10; --panel:#111923; --panel2:#151f2b; --card:#0f1720; --line:#263445;
+  --text:#f3f7fb; --muted:#a9b4c0; --blue:#4ea1ff; --green:#54d78b; --orange:#ff9b54;
+  --red:#ff6b5d; --purple:#b98cff; --origin:#153727; --insert:#2b1c3c; --action:#102a45;
+  --nerve:#3a2912; --note:#101820; --acu:#141f28; --shadow:0 20px 50px rgba(0,0,0,.36);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#172436 0,#070b10 45%,#040609 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.58}
+header{border-bottom:1px solid rgba(255,255,255,.08);background:rgba(7,12,18,.8);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
+.header-inner{max-width:1520px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,#20364f,#09121d);display:flex;align-items:center;justify-content:center;font-size:24px}
+h1{margin:0;font-size:23px;letter-spacing:-.04em}
+.subtitle{font-size:13px;color:var(--muted);margin-top:2px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);border-radius:12px;padding:9px 12px;font-size:13px;cursor:pointer;transition:.15s ease}
+button:hover{border-color:var(--blue);color:#d9ecff}
+button.active,.file-label.active{background:linear-gradient(135deg,#174b93,#1b64cf);border-color:#4d9eff;color:white}
+.file-label{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);border-radius:12px;padding:9px 12px;font-size:13px;cursor:pointer;transition:.15s ease}.file-label:hover{border-color:var(--blue);color:#d9ecff}
+.notice{max-width:1520px;margin:0 auto;padding:0 20px 13px;color:#c2d2e2;font-size:13px}
+.app{max-width:1520px;margin:0 auto;padding:16px 16px 50px}
+.viewer-grid{display:grid;grid-template-columns:245px minmax(640px,1fr) 430px;gap:14px;align-items:stretch}
+.panel{background:linear-gradient(180deg,rgba(21,31,43,.96),rgba(13,19,28,.96));border:1px solid rgba(255,255,255,.1);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.panel-title{font-size:16px;font-weight:850;letter-spacing:-.03em}
+.panel-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.section-buttons{padding:12px;display:grid;gap:8px;max-height:780px;overflow:auto}
+.section-btn{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;text-align:left;border-radius:13px;padding:10px;background:rgba(255,255,255,.05)}
+.section-btn.active{background:linear-gradient(135deg,#1754ae,#1a74e8)}
+.section-icon{font-size:21px;opacity:.92}
+.section-name{font-weight:800;font-size:14px}
+.section-count{display:block;font-size:11px;color:rgba(255,255,255,.65);margin-top:1px}
+.toggle-row{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.toggle-row button{flex:1}
+.viewer{position:relative;min-height:860px;background:radial-gradient(circle at 50% 20%,rgba(77,161,255,.13),transparent 30%),linear-gradient(180deg,#08111b,#05080d);overflow:hidden}
+.viewer-head{position:absolute;left:18px;top:16px;z-index:8;pointer-events:none}
+.viewer-title{font-size:22px;font-weight:900;letter-spacing:-.04em}
+.viewer-desc{font-size:13px;color:var(--muted);margin-top:4px}
+.canvas-wrap{position:absolute;inset:0}
+#threeCanvas{width:100%;height:100%;display:block}
+#labelLayer{position:absolute;right:10px;top:88px;bottom:12px;width:210px;overflow:auto;pointer-events:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;z-index:9}
+.hotspot{position:relative;transform:none;border:1px solid rgba(255,255,255,.18);background:rgba(8,14,20,.88);backdrop-filter:blur(8px);border-radius:14px;padding:9px 10px;min-width:auto;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;text-align:left;pointer-events:auto}
+.hotspot:hover,.hotspot.active{border-color:#70b7ff;background:rgba(27,102,199,.95);box-shadow:0 0 0 2px rgba(112,183,255,.22)}
+.hotspot .ko{font-size:13px;font-weight:900;padding-left:14px}
+.hotspot .en{font-size:11px;color:#c8d4df;margin-top:1px;padding-left:14px}
+.hotspot .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff58b7;box-shadow:0 0 16px #ff58b7;left:12px;top:50%;transform:translateY(-50%)}
+.loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#d7e6f5;background:rgba(10,16,24,.82);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 24px;z-index:20;min-width:280px}
+.label-rail-title{font-size:12px;color:#d9e6f5;background:rgba(9,14,22,.95);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;font-weight:800;position:sticky;top:0}
+.progress{height:8px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:0%;background:linear-gradient(90deg,#4ea1ff,#54d78b)}
+.card-panel{display:flex;flex-direction:column;min-height:860px}
+.focus-top{padding:18px;border-bottom:1px solid rgba(255,255,255,.08);background:linear-gradient(135deg,rgba(29,42,58,.98),rgba(13,20,29,.98))}
+.focus-title-row{display:flex;justify-content:space-between;gap:12px}
+.focus-ko{font-size:30px;font-weight:950;letter-spacing:-.055em}
+.focus-en{font-size:15px;color:#b6c6d6;margin-top:1px}
+.focus-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:12px;background:rgba(255,255,255,.08);color:#cdd8e4;border:1px solid rgba(255,255,255,.08)}
+.stars{color:#5ba6ff;font-weight:900;font-size:14px;white-space:nowrap}
+.info-grid{display:grid;gap:10px;padding:14px}
+.info{border-radius:14px;padding:11px 12px;border:1px solid rgba(255,255,255,.07)}
+.info strong{display:block;font-size:12px;color:#d6e4f2;margin-bottom:3px}
+.info.action{background:rgba(25,74,122,.42)}.info.origin{background:rgba(22,84,49,.38)}.info.insertion{background:rgba(66,35,92,.42)}.info.nerve{background:rgba(91,58,18,.42)}.info.note{background:rgba(255,255,255,.045)}.info.acu{background:rgba(29,50,65,.45)}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.name-list{padding:0 14px 16px;max-height:270px;overflow:auto;display:grid;gap:7px}
+.name-item{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;text-align:left;border-radius:13px;padding:8px;background:rgba(255,255,255,.045)}
+.name-item.active{background:rgba(77,161,255,.26);border-color:#4ea1ff;box-shadow:0 0 0 2px rgba(77,161,255,.15)}
+.no-dot{display:flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:50%;background:#203855;border:1px solid rgba(255,255,255,.12);font-weight:900}
+.ref-title{font-size:12px;color:#8fa0b2;margin:12px 14px 8px}
+.toolbar{position:sticky;top:74px;z-index:40;background:rgba(8,13,19,.76);backdrop-filter:blur(8px);padding:14px 0}
+.controls{display:grid;gap:10px;background:rgba(17,25,35,.96);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.search-row{display:flex;gap:9px;flex-wrap:wrap}
+input[type="search"]{flex:1;min-width:240px;padding:12px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:white;font-size:14px;outline:none}
+input[type="search"]::placeholder{color:#8fa0b2}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.label{font-size:13px;color:var(--muted);font-weight:850}
+.summary-line{font-size:13px;color:var(--muted)}
+.section-block{margin:18px 0 26px}.section-title{font-size:22px;margin:24px 0 12px;letter-spacing:-.04em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.small-card{background:rgba(17,25,35,.96);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;cursor:pointer}
+.small-card.selected{border-color:#6ab3ff;box-shadow:0 0 0 1px rgba(106,179,255,.35)}
+.small-card-head{padding:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.small-card-title{font-size:20px;font-weight:900;letter-spacing:-.04em}.small-card-en{font-size:13px;color:var(--muted)}
+.core-action{margin-top:10px;padding:10px;background:rgba(25,74,122,.42);border-radius:12px;font-size:14px}
+.small-card-body{padding:14px;display:grid;gap:9px}
+.quiz-panel{display:none;background:rgba(17,25,35,.96);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-top:18px}.quiz-panel.active{display:block}.quiz-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;margin-top:12px}.quiz-q{font-size:18px;font-weight:900}.quiz-answer{display:none;margin-top:12px;padding:12px;border-radius:12px;background:rgba(84,215,139,.12)}.quiz-answer.show{display:block}
+.table-wrap{display:none;overflow:auto;background:rgba(17,25,35,.96);border:1px solid rgba(255,255,255,.1);border-radius:18px;margin-top:16px}.table-wrap.active{display:block}table{width:100%;border-collapse:collapse;min-width:1180px;font-size:13px}th,td{border-bottom:1px solid rgba(255,255,255,.08);padding:10px;vertical-align:top;text-align:left}th{background:#172331;color:#d6e4f2;position:sticky;top:0}
+.mode-hidden{display:none}.empty{text-align:center;color:var(--muted);padding:36px 0}.footer-note{margin-top:30px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(17,25,35,.8);color:var(--muted);font-size:13px}
+body.light-theme{background:linear-gradient(180deg,#edf4fb 0,#e6eef8 100%);color:#152231}
+body.light-theme header{background:rgba(245,249,253,.92);border-bottom:1px solid rgba(0,0,0,.08)}
+body.light-theme .subtitle,body.light-theme .notice,body.light-theme .summary-line,body.light-theme .panel-sub{color:#42556a}
+body.light-theme .panel,body.light-theme .controls,body.light-theme .small-card,body.light-theme .quiz-panel,body.light-theme .table-wrap,body.light-theme .footer-note,body.light-theme .reference-box{background:linear-gradient(180deg,#ffffff,#f2f6fb);border:1px solid rgba(0,0,0,.08);color:#162434}
+body.light-theme .viewer{background:linear-gradient(180deg,#dfeaf7,#edf4fb)}
+body.light-theme .focus-top{background:linear-gradient(135deg,#f7fbff,#edf3fa)}
+body.light-theme .info.action{background:rgba(73,129,197,.12)}
+body.light-theme .info.origin{background:rgba(86,158,105,.14)}
+body.light-theme .info.insertion{background:rgba(137,101,191,.14)}
+body.light-theme .info.nerve{background:rgba(165,118,54,.14)}
+body.light-theme .info.note{background:rgba(0,0,0,.04)}
+body.light-theme .info.acu{background:rgba(76,122,153,.12)}
+body.light-theme .section-btn,body.light-theme .name-item,body.light-theme .hotspot{background:rgba(0,0,0,.035);border-color:rgba(0,0,0,.08);color:#1a2b3d}
+body.light-theme .hotspot .en,body.light-theme .small-card-en,body.light-theme .focus-en{color:#4b6278}
+body.light-theme button,body.light-theme .file-label{background:rgba(255,255,255,.78);color:#152231;border:1px solid rgba(0,0,0,.1)}
+body.light-theme button.active,body.light-theme .file-label.active{color:white}
+body.light-theme input[type="search"]{background:#ffffff;color:#152231;border:1px solid rgba(0,0,0,.12)}
+body.light-theme .label-rail-title{background:#f6fbff;color:#17314a;border:1px solid rgba(0,0,0,.08)}
+body.light-theme .badge{background:rgba(0,0,0,.04);color:#334a61;border:1px solid rgba(0,0,0,.06)}
+body.light-theme .loading{background:rgba(255,255,255,.95);color:#172536;border:1px solid rgba(0,0,0,.08)}
+
+
+/* Light mode active states: use black/charcoal instead of blue */
+body.light-theme button.active,
+body.light-theme .section-btn.active,
+body.light-theme .name-item.active,
+body.light-theme .hotspot.active {
+  background: linear-gradient(135deg,#111827,#000000) !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.14) !important;
+}
+
+body.light-theme .hotspot.active .en,
+body.light-theme .name-item.active small,
+body.light-theme .section-btn.active .section-count {
+  color: rgba(255,255,255,.72) !important;
+}
+
+body.light-theme .hotspot:hover {
+  border-color: #111827 !important;
+}
+
+body.light-theme .stars {
+  color: #111827 !important;
+}
+
+@media(max-width:1280px){.viewer-grid{grid-template-columns:1fr}.viewer,.card-panel{min-height:720px}.toolbar{top:0}}
+@media(max-width:860px){.cards{grid-template-columns:1fr}.header-inner{display:block}.top-actions{margin-top:12px}.hotspot{font-size:11px}.viewer{min-height:650px}#labelLayer{width:160px;top:74px}.hotspot .ko,.hotspot .en{padding-left:12px}}
+@media print{header,.toolbar,.top-actions,.footer-note{display:none!important}body{background:white;color:#111}.panel,.small-card{box-shadow:none;break-inside:avoid}.cards{grid-template-columns:1fr}}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand"><div class="logo">🧬</div><div><h1>Myology 3D 근육 아틀라스</h1></div></div>
+    <div class="top-actions"><button id="frontView" class="active">전면</button><button id="backView">후면</button><button id="fitBtn">모델 중앙정렬</button><button id="isolateBtn">선택근육 집중</button><button id="speedBtn" class="active">빠른 회전 모드</button><button id="themeBtn">라이트모드</button><button id="printTop">인쇄/PDF</button></div>
+  </div>
+</header>
+
+<div class="app">
+  <section class="viewer-grid">
+    <aside class="panel">
+      <div class="panel-head"><div class="panel-title">큰 부위 선택</div><div class="panel-sub">전체·머리·몸통·상지·하지 중 하나를 누르면 해당 큰 영역의 근육 목록이 표시됩니다.</div></div>
+      <div id="sectionButtons" class="section-buttons"></div>
+      <div class="toggle-row"><button id="frontViewSide" class="active">전면</button><button id="backViewSide">후면</button></div>
+    </aside>
+
+    <main class="panel viewer">
+      <div class="viewer-head"><div class="viewer-title" id="viewerTitle"></div><div class="viewer-desc" id="viewerDesc"></div></div>
+      <div class="canvas-wrap"><canvas id="threeCanvas"></canvas><div id="labelLayer"></div></div>
+      <div id="loading" class="loading"><b>내장 3D 모델 불러오는 중</b><div id="loadingText" style="font-size:12px;color:#a9b4c0;margin-top:4px;">HTML 안에 포함된 Myology 모델을 로딩하고 있습니다. 모바일에서는 시간이 조금 걸릴 수 있습니다.</div><div class="progress"><div id="bar" class="bar"></div></div></div>
+    </main>
+
+    <aside class="panel card-panel">
+      <div id="focusCard"></div>
+    </aside>
+  </section>
+
+  <div class="toolbar">
+    <div class="controls">
+      <div class="search-row"><input id="search" type="search" placeholder="근육명, 영문명, 기능, 기시, 정지, 신경 검색 예: 삼각근 / Deltoid / 겨드랑신경 / 외전" /><button id="resetBtn">초기화</button><button id="printBtn">인쇄/PDF</button></div>
+      <div class="filter-row" id="partFilters"><span class="label">파트</span><button class="active" data-part="전체">전체</button></div>
+      <div class="filter-row" id="importanceFilters"><span class="label">중요도</span><button class="active" data-importance="0">전체</button><button data-importance="3">★★★ 핵심</button><button data-importance="2">★★ 이상</button></div>
+      <div class="filter-row" id="modeFilters"><span class="label">보기</span><button class="active" data-mode="card">카드</button><button data-mode="table">표</button><button data-mode="quiz">빈칸 테스트</button></div>
+      <div class="summary-line">현재 <b id="visibleCount"></b>개 표시 중 · 선택한 근육은 3D 모델과 카드 목록에서 강조됩니다.</div>
+    </div>
+  </div>
+
+  <section id="quizPanel" class="quiz-panel"><h2>빈칸 테스트</h2><p style="margin:0;color:var(--muted);font-size:13px">현재 필터된 근육 중 하나를 골라 기시·정지·기능·지배신경·도해 번호 문제를 냅니다.</p><button id="newQuizBtn" style="margin-top:10px">문제 새로 만들기</button><div id="quizCard" class="quiz-card"></div></section>
+  <section id="cardView"></section>
+  <section id="tableView" class="table-wrap"><table><thead><tr><th>파트</th><th>구역</th><th>중요도</th><th>근육명</th><th>영문명</th><th>모델 매칭</th><th>지배신경</th><th>기시</th><th>정지</th><th>기능</th></tr></thead><tbody id="tableBody"></tbody></table></section>
+  <div class="footer-note">모델 클릭도 지원합니다. 모델 위의 근육을 직접 클릭하면 해당 오브젝트 이름과 매칭되는 설명 카드가 열립니다.</div>
+</div>
+
+<script type="module">
+window.addEventListener('error', (e)=>{
+  const box=document.querySelector("#loading");
+  const text=document.querySelector("#loadingText");
+  if(box && text){
+    box.style.display="block";
+    text.textContent="스크립트 오류: " + (e.message || "알 수 없는 오류");
+  }
+});
+window.addEventListener('unhandledrejection', (e)=>{
+  const box=document.querySelector("#loading");
+  const text=document.querySelector("#loadingText");
+  if(box && text){
+    box.style.display="block";
+    text.textContent="로딩 오류: " + ((e.reason && e.reason.message) || e.reason || "알 수 없는 오류");
+  }
+});
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const MODEL_URI = "./assets/myology_model.glb";
+const MUSCLES = [{"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "승모근", "en": "Trapezius", "origin": "후두골, 항인대, C7~T12 극돌기", "insertion": "쇄골 외측 1/3, 견봉, 견갑극", "action": "견갑골 거상·후인·하강·상방회전, 목 신전", "note": "목·어깨 통증, 견갑골 움직임에서 핵심입니다.", "acu": "견정 GB21, 천료 SI15, 견외수 SI14 주변과 연결해 볼 수 있습니다.", "id": "m001", "atlasNo": 1, "nerve": "더부신경(CN XI), C3-4", "matchTerms": ["trapezius"], "nodeNames": ["Ascending_part_of_trapezius_muscle.l_Generated_Mesh_From_X3D.1002", "Ascending_part_of_trapezius_muscle.r_Generated_Mesh_From_X3D.1002", "Descending_part_of_trapezius_muscle.l_Generated_Mesh_From_X3D.982", "Descending_part_of_trapezius_muscle.r_Generated_Mesh_From_X3D.982", "Transverse_part_of_trapezius_muscle.l_Generated_Mesh_From_X3D.142", "Transverse_part_of_trapezius_muscle.r_Generated_Mesh_From_X3D.142"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "견갑거근", "en": "Levator scapulae", "origin": "C1~C4 횡돌기", "insertion": "견갑골 상각, 내측연 상부", "action": "견갑골 거상, 목 측굴", "note": "목덜미 통증, 견갑골 상각 부위 통증과 자주 연결됩니다.", "acu": "견정 GB21, 견외수 SI14 주변부와 함께 볼 수 있습니다.", "id": "m002", "atlasNo": 2, "nerve": "등쪽어깨신경(dorsal scapular n.), C3-5", "matchTerms": ["levator scapulae"], "nodeNames": ["Levator_scapulae.l_Generated_Mesh_From_X3D.388", "Levator_scapulae.r_Generated_Mesh_From_X3D.388"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 2, "ko": "능형근", "en": "Rhomboid major/minor", "origin": "C7~T5 극돌기", "insertion": "견갑골 내측연", "action": "견갑골 후인, 하방회전, 견갑골 안정화", "note": "굽은 등, 견갑골 안쪽 통증과 관련됩니다.", "acu": "견갑골 내측연 주변 배수혈, 견갑부 아시혈과 연결됩니다.", "id": "m003", "atlasNo": 3, "nerve": "등쪽어깨신경(dorsal scapular n.), C4-5", "matchTerms": ["rhomboid major", "rhomboid minor"], "nodeNames": ["Rhomboid_major_muscle.l_Generated_Mesh_From_X3D.241", "Rhomboid_major_muscle.r_Generated_Mesh_From_X3D.241", "Rhomboid_minor_muscle.l_Generated_Mesh_From_X3D.240", "Rhomboid_minor_muscle.r_Generated_Mesh_From_X3D.240"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "전거근", "en": "Serratus anterior", "origin": "제1~8/9늑골 외측면", "insertion": "견갑골 내측연 앞면", "action": "견갑골 전인, 상방회전, 익상견갑 방지", "note": "장흉신경 손상 시 익상견갑이 나타날 수 있습니다.", "acu": "측흉부, 견갑골 전인 기능과 연결해 학습하면 좋습니다.", "id": "m004", "atlasNo": 4, "nerve": "긴가슴신경(long thoracic n.), C5-7", "matchTerms": ["serratus anterior"], "nodeNames": ["Serratus_anterior_muscle.l_Generated_Mesh_From_X3D.222", "Serratus_anterior_muscle.r_Generated_Mesh_From_X3D.222"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 2, "ko": "소흉근", "en": "Pectoralis minor", "origin": "제3~5늑골", "insertion": "견갑골 오훼돌기", "action": "견갑골 전방경사, 하강, 전인", "note": "라운드숄더, 흉곽출구증후군과 연결해 볼 수 있습니다.", "acu": "흉부 전면, 중부·견정 부위 긴장과 함께 볼 수 있습니다.", "id": "m005", "atlasNo": 5, "nerve": "안쪽가슴신경(medial pectoral n.), C8-T1", "matchTerms": ["pectoralis minor"], "nodeNames": ["Pectoralis_minor_muscle.l_Generated_Mesh_From_X3D.300", "Pectoralis_minor_muscle.r_Generated_Mesh_From_X3D.300"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "대흉근", "en": "Pectoralis major", "origin": "쇄골 내측, 흉골, 늑연골", "insertion": "상완골 대결절능 외측순", "action": "어깨 굴곡, 내전, 내회전", "note": "라운드숄더, 어깨 전방 통증과 관련됩니다.", "acu": "중부 CV17 주변 흉부 긴장, 견우 LI15 주변 운동과 연결됩니다.", "id": "m006", "atlasNo": 6, "nerve": "가쪽가슴신경·안쪽가슴신경(lateral/medial pectoral nn.), C5-T1", "matchTerms": ["pectoralis major"], "nodeNames": ["Abdominal_part_of_pectoralis_major_muscle.l_Generated_Mesh_From_X3D.1020", "Abdominal_part_of_pectoralis_major_muscle.r_Generated_Mesh_From_X3D.1020", "Clavicular_head_of_pectoralis_major_muscle.l_Generated_Mesh_From_X3D.997", "Clavicular_head_of_pectoralis_major_muscle.r_Generated_Mesh_From_X3D.997", "Sternocostal_head_of_pectoralis_major_muscle.l_Generated_Mesh_From_X3D.196", "Sternocostal_head_of_pectoralis_major_muscle.r_Generated_Mesh_From_X3D.196"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "삼각근", "en": "Deltoid", "origin": "쇄골 외측 1/3, 견봉, 견갑극", "insertion": "상완골 삼각근조면", "action": "어깨 외전, 굴곡, 신전", "note": "어깨 외전의 대표 근육입니다. 액와신경 손상 시 약화될 수 있습니다.", "acu": "견우 LI15, 견료 TE14 주변과 연결하기 좋습니다.", "id": "m007", "atlasNo": 7, "nerve": "겨드랑신경(axillary n.), C5-6", "matchTerms": ["deltoid"], "nodeNames": ["Acromial_part_of_deltoid_muscle.l_Generated_Mesh_From_X3D.1014", "Acromial_part_of_deltoid_muscle.r_Generated_Mesh_From_X3D.1014", "Clavicular_part_of_deltoid_muscle.l_Generated_Mesh_From_X3D.996", "Clavicular_part_of_deltoid_muscle.r_Generated_Mesh_From_X3D.996", "Scapular_part_of_deltoid_uscle.l_Generated_Mesh_From_X3D.231", "Scapular_part_of_deltoid_uscle.r_Generated_Mesh_From_X3D.231"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "극상근", "en": "Supraspinatus", "origin": "견갑골 극상와", "insertion": "상완골 대결절 상부", "action": "어깨 외전 시작, 상완골두 안정화", "note": "회전근개 손상, 충돌증후군에서 중요합니다.", "acu": "견정 GB21, 견우 LI15 주변 견비통과 연결됩니다.", "id": "m008", "atlasNo": 8, "nerve": "어깨위신경(suprascapular n.), C5-6", "matchTerms": ["supraspinatus"], "nodeNames": ["Supraspinatus_muscle.l_Generated_Mesh_From_X3D.170", "Supraspinatus_muscle.r_Generated_Mesh_From_X3D.170"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "극하근", "en": "Infraspinatus", "origin": "견갑골 극하와", "insertion": "상완골 대결절 중부", "action": "어깨 외회전", "note": "회전근개 외회전 근육입니다.", "acu": "견갑부 후면 아시혈, 천종 SI11 주변과 연결됩니다.", "id": "m009", "atlasNo": 9, "nerve": "어깨위신경(suprascapular n.), C5-6", "matchTerms": ["infraspinatus"], "nodeNames": ["Infraspinatus_muscle.l_Generated_Mesh_From_X3D.462", "Infraspinatus_muscle.r_Generated_Mesh_From_X3D.462"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 2, "ko": "소원근", "en": "Teres minor", "origin": "견갑골 외측연", "insertion": "상완골 대결절 하부", "action": "어깨 외회전, 내전 보조", "note": "회전근개 구성 근육입니다.", "acu": "견갑골 외측연 주변 통증과 연결됩니다.", "id": "m010", "atlasNo": 10, "nerve": "겨드랑신경(axillary n.), C5-6", "matchTerms": ["teres minor"], "nodeNames": ["Teres_minor_muscle.l_Generated_Mesh_From_X3D.158", "Teres_minor_muscle.r_Generated_Mesh_From_X3D.158"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "견갑하근", "en": "Subscapularis", "origin": "견갑골 견갑하와", "insertion": "상완골 소결절", "action": "어깨 내회전, 상완골두 안정화", "note": "회전근개 중 유일한 전면 내회전 근육입니다.", "acu": "직접 촉진은 어렵고, 어깨 내회전 제한과 연결해 봅니다.", "id": "m011", "atlasNo": 11, "nerve": "위아래견갑하신경(upper/lower subscapular nn.), C5-7", "matchTerms": ["subscapular muscle", "subscapular"], "nodeNames": ["Subscapular_muscle.l_Generated_Mesh_From_X3D.186", "Subscapular_muscle.r_Generated_Mesh_From_X3D.186"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 2, "ko": "대원근", "en": "Teres major", "origin": "견갑골 하각, 외측연 하부", "insertion": "상완골 소결절능 내측순", "action": "어깨 내전, 내회전, 신전", "note": "광배근과 비슷한 기능을 합니다.", "acu": "견갑골 하각 주변, 견배통과 연결됩니다.", "id": "m012", "atlasNo": 12, "nerve": "아래견갑하신경(lower subscapular n.), C5-6", "matchTerms": ["teres major"], "nodeNames": ["Teres_major_muscle.l_Generated_Mesh_From_X3D.160", "Teres_major_muscle.r_Generated_Mesh_From_X3D.160"]}, {"part": "상지", "section": "어깨·견갑부", "importance": 3, "ko": "광배근", "en": "Latissimus dorsi", "origin": "T7~L5 극돌기, 흉요근막, 장골능, 하부 늑골", "insertion": "상완골 결절간구 바닥", "action": "어깨 신전, 내전, 내회전", "note": "등·허리·상지를 연결하는 큰 근육입니다.", "acu": "견배통, 협늑부·요부 긴장과 연결해 볼 수 있습니다.", "id": "m013", "atlasNo": 13, "nerve": "가슴등신경(thoracodorsal n.), C6-8", "matchTerms": ["latissimus dorsi"], "nodeNames": ["Latissimus_dorsi_muscle'.l_Generated_Mesh_From_X3D.400", "Latissimus_dorsi_muscle'.r_Generated_Mesh_From_X3D.400", "Latissimus_dorsi_muscle.l.001_Generated_Mesh_From_X3D.398", "Latissimus_dorsi_muscle.l_Generated_Mesh_From_X3D.398", "Latissimus_dorsi_muscle.r.004_Generated_Mesh_From_X3D.396", "Latissimus_dorsi_muscle.r_Generated_Mesh_From_X3D.396"]}, {"part": "상지", "section": "상완", "importance": 3, "ko": "상완이두근", "en": "Biceps brachii", "origin": "장두: 견갑골 관절상결절 / 단두: 오훼돌기", "insertion": "요골조면, 상완이두근건막", "action": "팔꿈치 굴곡, 전완 회외, 어깨 굴곡 보조", "note": "회외 상태에서 팔꿈치 굴곡력이 강합니다.", "acu": "곡지 LI11, 척택 LU5 주변 팔꿈치 운동과 연결됩니다.", "id": "m014", "atlasNo": 1, "nerve": "근피신경(musculocutaneous n.), C5-7", "matchTerms": ["biceps brachii"], "nodeNames": ["Long_head_of_biceps_brachii.l_Generated_Mesh_From_X3D.381", "Long_head_of_biceps_brachii.r_Generated_Mesh_From_X3D.381", "Long_head_of_biceps_brachii_muscle.l_Generated_Mesh_From_X3D.382", "Long_head_of_biceps_brachii_muscle.r_Generated_Mesh_From_X3D.382", "Medial_head_of_biceps_brachii_muscle.l_Generated_Mesh_From_X3D.359", "Medial_head_of_biceps_brachii_muscle.r_Generated_Mesh_From_X3D.359", "Short_head_of_biceps_brachii.l_Generated_Mesh_From_X3D.216", "Short_head_of_biceps_brachii.r_Generated_Mesh_From_X3D.216"]}, {"part": "상지", "section": "상완", "importance": 3, "ko": "상완근", "en": "Brachialis", "origin": "상완골 전면 하부", "insertion": "척골 조면, 구상돌기", "action": "팔꿈치 굴곡", "note": "전완 자세와 무관한 순수 팔꿈치 굴곡근입니다.", "acu": "팔꿈치 전면 통증과 연결해 볼 수 있습니다.", "id": "m015", "atlasNo": 2, "nerve": "근피신경(musculocutaneous n.), C5-7", "matchTerms": ["brachialis"], "nodeNames": ["Brachialis_muscle.l_Generated_Mesh_From_X3D.1001", "Brachialis_muscle.r_Generated_Mesh_From_X3D.1001", "Coracobrachialis_muscle.l_Generated_Mesh_From_X3D.994", "Coracobrachialis_muscle.r_Generated_Mesh_From_X3D.994"]}, {"part": "상지", "section": "상완", "importance": 2, "ko": "오훼완근", "en": "Coracobrachialis", "origin": "견갑골 오훼돌기", "insertion": "상완골 내측면 중간", "action": "어깨 굴곡, 내전", "note": "근피신경이 관통하는 근육으로 알려져 있습니다.", "acu": "상완 내측 긴장과 연결해 볼 수 있습니다.", "id": "m016", "atlasNo": 3, "nerve": "근피신경(musculocutaneous n.), C5-7", "matchTerms": ["coracobrachialis"], "nodeNames": ["Coracobrachialis_muscle.l_Generated_Mesh_From_X3D.994", "Coracobrachialis_muscle.r_Generated_Mesh_From_X3D.994"]}, {"part": "상지", "section": "상완", "importance": 3, "ko": "상완삼두근", "en": "Triceps brachii", "origin": "장두: 견갑골 관절하결절 / 외측두·내측두: 상완골 후면", "insertion": "척골 주두", "action": "팔꿈치 신전, 장두는 어깨 신전·내전 보조", "note": "요골신경과 관련된 대표적인 팔꿈치 신전근입니다.", "acu": "천정 TE10, 곡지 LI11 주변 팔꿈치 신전과 연결됩니다.", "id": "m017", "atlasNo": 4, "nerve": "노신경(radial n.), C6-8", "matchTerms": ["triceps brachii"], "nodeNames": ["Lateral_head_of_triceps_brachii_muscle.l_Generated_Mesh_From_X3D.404", "Lateral_head_of_triceps_brachii_muscle.r_Generated_Mesh_From_X3D.404"]}, {"part": "상지", "section": "상완", "importance": 1, "ko": "주근", "en": "Anconeus", "origin": "상완골 외측상과", "insertion": "척골 주두 외측", "action": "팔꿈치 신전 보조, 팔꿈치 안정화", "note": "작지만 팔꿈치 후외측 안정화에 관여합니다.", "acu": "팔꿈치 후외측 통증과 연결됩니다.", "id": "m018", "atlasNo": 5, "nerve": "노신경(radial n.), C6-8", "matchTerms": ["anconeus"], "nodeNames": ["Anconeus_muscle.l_Generated_Mesh_From_X3D.1008", "Anconeus_muscle.r_Generated_Mesh_From_X3D.1008"]}, {"part": "상지", "section": "전완 전면", "importance": 3, "ko": "원회내근", "en": "Pronator teres", "origin": "상완골 내측상과, 척골 구상돌기", "insertion": "요골 외측면 중간", "action": "전완 회내, 팔꿈치 굴곡 보조", "note": "정중신경 압박과 연결해서 볼 수 있습니다.", "acu": "곡택 PC3, 척택 LU5 주변 전완 회내 동작과 연결됩니다.", "id": "m019", "atlasNo": 1, "nerve": "정중신경(median n.), C6-7", "matchTerms": ["pronator teres"], "nodeNames": ["Superficial_head_of_pronator_teres_muscle.l_Generated_Mesh_From_X3D.182", "Superficial_head_of_pronator_teres_muscle.r_Generated_Mesh_From_X3D.182"]}, {"part": "상지", "section": "전완 전면", "importance": 2, "ko": "요측수근굴근", "en": "Flexor carpi radialis", "origin": "상완골 내측상과", "insertion": "제2·3중수골 기저부", "action": "손목 굴곡, 요측편위", "note": "손목 굴곡근 중 요측 방향을 담당합니다.", "acu": "내관 PC6, 대릉 PC7 주변과 연결해 볼 수 있습니다.", "id": "m020", "atlasNo": 2, "nerve": "정중신경(median n.), C6-7", "matchTerms": ["flexor carpi radialis"], "nodeNames": ["Flexor_carpi_radialis.l_Generated_Mesh_From_X3D.737", "Flexor_carpi_radialis.r_Generated_Mesh_From_X3D.737"]}, {"part": "상지", "section": "전완 전면", "importance": 1, "ko": "장장근", "en": "Palmaris longus", "origin": "상완골 내측상과", "insertion": "손바닥널힘줄", "action": "손목 굴곡 보조, 손바닥 긴장", "note": "없는 사람도 있는 변이 근육입니다.", "acu": "전완 전면 표층 구조 이해에 도움이 됩니다.", "id": "m021", "atlasNo": 3, "nerve": "정중신경(median n.), C7-8", "matchTerms": ["palmaris longus"], "nodeNames": ["Palmaris_longus_muscle.l_Generated_Mesh_From_X3D.306", "Palmaris_longus_muscle.r_Generated_Mesh_From_X3D.306"]}, {"part": "상지", "section": "전완 전면", "importance": 2, "ko": "척측수근굴근", "en": "Flexor carpi ulnaris", "origin": "상완골 내측상과, 척골 주두", "insertion": "두상골, 유구골, 제5중수골", "action": "손목 굴곡, 척측편위", "note": "척골신경 지배를 받는 전완 굴곡근입니다.", "acu": "신문 HT7, 완골 SI4 주변 손목 척측 통증과 연결됩니다.", "id": "m022", "atlasNo": 4, "nerve": "자신경(ulnar n.), C7-T1", "matchTerms": ["flexor carpi ulnaris"], "nodeNames": ["Humeral_head_of_flexor_carpi_ulnaris.l_Generated_Mesh_From_X3D.480", "Humeral_head_of_flexor_carpi_ulnaris.r_Generated_Mesh_From_X3D.480", "Ulnar_head_of_flexor_carpi_ulnaris.l_Generated_Mesh_From_X3D.132", "Ulnar_head_of_flexor_carpi_ulnaris.r_Generated_Mesh_From_X3D.132"]}, {"part": "상지", "section": "전완 전면", "importance": 3, "ko": "천지굴근", "en": "Flexor digitorum superficialis", "origin": "상완골 내측상과, 척골, 요골", "insertion": "제2~5중지골", "action": "손가락 PIP 굴곡", "note": "손가락 중간마디 굴곡을 담당합니다.", "acu": "전완 굴곡근군, 손가락 굴곡 기능과 연결됩니다.", "id": "m023", "atlasNo": 5, "nerve": "정중신경(median n.), C7-T1", "matchTerms": ["flexor digitorum superficialis", "superficial flexor digitorum"], "nodeNames": ["Flexor_digitorum_superficialis.l_Generated_Mesh_From_X3D.498", "Flexor_digitorum_superficialis.r_Generated_Mesh_From_X3D.498", "Radial_head_of_flexor_digitorum_superficialis.l_Generated_Mesh_From_X3D.251", "Radial_head_of_flexor_digitorum_superficialis.r_Generated_Mesh_From_X3D.251"]}, {"part": "상지", "section": "전완 전면", "importance": 3, "ko": "심지굴근", "en": "Flexor digitorum profundus", "origin": "척골 전면, 골간막", "insertion": "제2~5원위지골", "action": "손가락 DIP 굴곡", "note": "손가락 끝마디 굴곡을 담당합니다.", "acu": "손가락 굴곡 장애와 연결해 볼 수 있습니다.", "id": "m024", "atlasNo": 6, "nerve": "가쪽 절반: 앞뼈사이신경(AIN), 안쪽 절반: 자신경(ulnar n.)", "matchTerms": ["flexor digitorum profundus"], "nodeNames": ["Flexor_digitorum_profundus.l_Generated_Mesh_From_X3D.500", "Flexor_digitorum_profundus.r_Generated_Mesh_From_X3D.500"]}, {"part": "상지", "section": "전완 전면", "importance": 2, "ko": "장무지굴근", "en": "Flexor pollicis longus", "origin": "요골 전면, 골간막", "insertion": "엄지 원위지골", "action": "엄지 굴곡", "note": "엄지 끝마디 굴곡에 중요합니다.", "acu": "어제 LU10, 합곡 LI4 주변 엄지 기능과 연결됩니다.", "id": "m025", "atlasNo": 7, "nerve": "앞뼈사이신경(anterior interosseous n.), C8-T1", "matchTerms": ["flexor pollicis longus", "flexor hallucis longus"], "nodeNames": ["Flexor_hallucis_longus.l_Generated_Mesh_From_X3D.496", "Flexor_hallucis_longus.r_Generated_Mesh_From_X3D.496"]}, {"part": "상지", "section": "전완 전면", "importance": 2, "ko": "방형회내근", "en": "Pronator quadratus", "origin": "척골 원위부 전면", "insertion": "요골 원위부 전면", "action": "전완 회내", "note": "전완 원위부 깊은 회내근입니다.", "acu": "전완 원위부 회내 동작과 연결됩니다.", "id": "m026", "atlasNo": 8, "nerve": "앞뼈사이신경(anterior interosseous n.), C8-T1", "matchTerms": ["pronator quadratus"], "nodeNames": ["Pronator_quadratus.l_Generated_Mesh_From_X3D.284", "Pronator_quadratus.r_Generated_Mesh_From_X3D.284"]}, {"part": "상지", "section": "전완 후면", "importance": 3, "ko": "상완요골근", "en": "Brachioradialis", "origin": "상완골 외측상과능", "insertion": "요골 경상돌기", "action": "팔꿈치 굴곡, 중립자세에서 강함", "note": "망치 잡는 자세에서 팔꿈치 굴곡에 중요합니다.", "acu": "수삼리 LI10, 곡지 LI11 주변과 연결됩니다.", "id": "m027", "atlasNo": 1, "nerve": "노신경(radial n.), C5-7", "matchTerms": ["brachioradialis"], "nodeNames": ["Brachioradialis_muscle.l_Generated_Mesh_From_X3D.1000", "Brachioradialis_muscle.r_Generated_Mesh_From_X3D.1000"]}, {"part": "상지", "section": "전완 후면", "importance": 2, "ko": "장요측수근신근", "en": "Extensor carpi radialis longus", "origin": "상완골 외측상과능", "insertion": "제2중수골 기저부", "action": "손목 신전, 요측편위", "note": "손목 신전 안정화에 관여합니다.", "acu": "양계 LI5, 양지 TE4 주변과 연결됩니다.", "id": "m028", "atlasNo": 2, "nerve": "노신경(radial n.), C6-7", "matchTerms": ["extensor carpi radialis longus"], "nodeNames": ["Extensor_carpi_radialis_longus.l_Generated_Mesh_From_X3D.975", "Extensor_carpi_radialis_longus.r_Generated_Mesh_From_X3D.975"]}, {"part": "상지", "section": "전완 후면", "importance": 2, "ko": "단요측수근신근", "en": "Extensor carpi radialis brevis", "origin": "상완골 외측상과", "insertion": "제3중수골 기저부", "action": "손목 신전", "note": "테니스엘보와 자주 연결되는 근육입니다.", "acu": "곡지 LI11, 수삼리 LI10 주변 외측상과 통증과 연결됩니다.", "id": "m029", "atlasNo": 3, "nerve": "노신경 깊은가지(deep branch radial n.), C7-8", "matchTerms": ["extensor carpi radialis brevis"], "nodeNames": ["Extensor_carpi_radialis_brevis.l_Generated_Mesh_From_X3D.976", "Extensor_carpi_radialis_brevis.r_Generated_Mesh_From_X3D.976"]}, {"part": "상지", "section": "전완 후면", "importance": 2, "ko": "척측수근신근", "en": "Extensor carpi ulnaris", "origin": "상완골 외측상과, 척골 후면", "insertion": "제5중수골 기저부", "action": "손목 신전, 척측편위", "note": "손목 척측 통증과 연결해 볼 수 있습니다.", "acu": "양곡 SI5, 완골 SI4 주변과 연결됩니다.", "id": "m030", "atlasNo": 4, "nerve": "뒤뼈사이신경(PIN), C7-8", "matchTerms": ["extensor carpi ulnaris"], "nodeNames": ["Humeral_head_of_extensor_carpi_ulnaris.l_grp1.016", "Humeral_head_of_extensor_carpi_ulnaris.r_grp1.016", "Ulnar_head_of_extensor_carpi_ulnaris.l_grp1.003", "Ulnar_head_of_extensor_carpi_ulnaris.r_grp1.003"]}, {"part": "상지", "section": "전완 후면", "importance": 3, "ko": "총지신근", "en": "Extensor digitorum", "origin": "상완골 외측상과", "insertion": "제2~5지 신전건막", "action": "손가락 신전, 손목 신전 보조", "note": "손가락 펴기 기능의 대표 근육입니다.", "acu": "외관 TE5, 양지 TE4 주변 신전근군과 연결됩니다.", "id": "m031", "atlasNo": 5, "nerve": "뒤뼈사이신경(PIN), C7-8", "matchTerms": ["extensor digitorum"], "nodeNames": ["Extensor_digitorum.l_Generated_Mesh_From_X3D.971", "Extensor_digitorum.r_Generated_Mesh_From_X3D.971", "Extensor_digitorum_brevis.l_Generated_Mesh_From_X3D.973", "Extensor_digitorum_brevis.r_Generated_Mesh_From_X3D.973", "Extensor_digitorum_longus.l_Generated_Mesh_From_X3D.972", "Extensor_digitorum_longus.r_Generated_Mesh_From_X3D.972"]}, {"part": "상지", "section": "전완 후면", "importance": 3, "ko": "회외근", "en": "Supinator", "origin": "상완골 외측상과, 척골 회외근능", "insertion": "요골 근위부", "action": "전완 회외", "note": "요골신경 깊은가지와 관련이 있습니다.", "acu": "전완 외측 회외 기능과 연결됩니다.", "id": "m032", "atlasNo": 6, "nerve": "노신경 깊은가지(deep branch radial n.), C6", "matchTerms": ["supinator"], "nodeNames": ["Supinator.l_Generated_Mesh_From_X3D.172", "Supinator.r_Generated_Mesh_From_X3D.172"]}, {"part": "상지", "section": "전완 후면", "importance": 2, "ko": "장무지외전근", "en": "Abductor pollicis longus", "origin": "요골·척골 후면, 골간막", "insertion": "제1중수골 기저부", "action": "엄지 외전, 신전 보조", "note": "해부학적 코담배갑 경계와 관련됩니다.", "acu": "합곡 LI4 주변 엄지 움직임과 연결됩니다.", "id": "m033", "atlasNo": 7, "nerve": "뒤뼈사이신경(PIN), C7-8", "matchTerms": ["abductor pollicis longus", "adductor pollicis longus"], "nodeNames": ["Adductor_pollicis_longus.l_Generated_Mesh_From_X3D.1009", "Adductor_pollicis_longus.r_Generated_Mesh_From_X3D.1009"]}, {"part": "상지", "section": "전완 후면", "importance": 2, "ko": "단무지신근", "en": "Extensor pollicis brevis", "origin": "요골 후면, 골간막", "insertion": "엄지 근위지골", "action": "엄지 MCP 신전", "note": "엄지 신전 기능에 관여합니다.", "acu": "엄지 신전 통증과 연결됩니다.", "id": "m034", "atlasNo": 8, "nerve": "뒤뼈사이신경(PIN), C7-8", "matchTerms": ["extensor pollicis brevis"], "nodeNames": ["Extensor_pollicis_brevis.l_Generated_Mesh_From_X3D.964", "Extensor_pollicis_brevis.r_Generated_Mesh_From_X3D.964"]}, {"part": "상지", "section": "전완 후면", "importance": 2, "ko": "장무지신근", "en": "Extensor pollicis longus", "origin": "척골 후면, 골간막", "insertion": "엄지 원위지골", "action": "엄지 IP 신전", "note": "엄지 끝마디 신전에 중요합니다.", "acu": "엄지 신전 장애와 연결됩니다.", "id": "m035", "atlasNo": 9, "nerve": "뒤뼈사이신경(PIN), C7-8", "matchTerms": ["extensor pollicis longus", "extensor hallucis longus"], "nodeNames": ["Extensor_hallucis_longus.l_Generated_Mesh_From_X3D.969", "Extensor_hallucis_longus.r_Generated_Mesh_From_X3D.969"]}, {"part": "상지", "section": "전완 후면", "importance": 1, "ko": "시지신근", "en": "Extensor indicis", "origin": "척골 후면, 골간막", "insertion": "검지 신전건막", "action": "검지 신전", "note": "검지를 독립적으로 펴는 데 관여합니다.", "acu": "검지 움직임과 연결됩니다.", "id": "m036", "atlasNo": 10, "nerve": "뒤뼈사이신경(PIN), C7-8", "matchTerms": ["extensor indicis"], "nodeNames": ["Extensor_indicis.l_Generated_Mesh_From_X3D.968", "Extensor_indicis.r_Generated_Mesh_From_X3D.968"]}, {"part": "상지", "section": "손", "importance": 3, "ko": "무지구근군", "en": "Thenar muscles", "origin": "굴근지대, 주상골, 대능형골 등", "insertion": "엄지 근위지골, 제1중수골", "action": "엄지 외전·굴곡·맞섬", "note": "정중신경 손상 시 무지구 위축과 연결됩니다.", "acu": "합곡 LI4, 어제 LU10 주변 엄지 기능과 연결됩니다.", "id": "m037", "atlasNo": 1, "nerve": "되돌이정중신경(recurrent median n.) 중심, 일부 자신경", "matchTerms": ["abductor pollicis brevis", "flexor pollicis brevis", "opponens pollicis"], "nodeNames": ["Abductor_pollicis_brevis.l_Generated_Mesh_From_X3D.1016", "Abductor_pollicis_brevis.r_Generated_Mesh_From_X3D.1016", "Deep_head_of_flexor_pollicis_brevis.l_Generated_Mesh_From_X3D.990", "Deep_head_of_flexor_pollicis_brevis.r_Generated_Mesh_From_X3D.990", "Opponens_pollicis_muscle.l_Generated_Mesh_From_X3D.314", "Opponens_pollicis_muscle.r_Generated_Mesh_From_X3D.314", "Superficial_head_of_flexor_pollicis_brevis.l_Generated_Mesh_From_X3D.184", "Superficial_head_of_flexor_pollicis_brevis.r_Generated_Mesh_From_X3D.184"]}, {"part": "상지", "section": "손", "importance": 2, "ko": "소지구근군", "en": "Hypothenar muscles", "origin": "굴근지대, 유구골 등", "insertion": "제5중수골, 새끼손가락", "action": "새끼손가락 굴곡·외전·맞섬", "note": "척골신경 손상과 연결됩니다.", "acu": "후계 SI3, 완골 SI4 주변과 연결됩니다.", "id": "m038", "atlasNo": 2, "nerve": "자신경 깊은가지(deep branch ulnar n.)", "matchTerms": ["abductor digiti minimi", "flexor digiti minimi", "opponens digiti minimi"], "nodeNames": ["Abductor_digiti_minimi.l_Generated_Mesh_From_X3D.1018", "Abductor_digiti_minimi.r_Generated_Mesh_From_X3D.1018", "Abductor_digiti_minimi_of_foot.l_Generated_Mesh_From_X3D.1019", "Abductor_digiti_minimi_of_foot.r_Generated_Mesh_From_X3D.1019", "Flexor_digiti_minimi_of_foot.l_Generated_Mesh_From_X3D.668", "Flexor_digiti_minimi_of_foot.r_Generated_Mesh_From_X3D.668", "Flexor_digiti_minimi_of_hand.l_Generated_Mesh_From_X3D.584", "Flexor_digiti_minimi_of_hand.r_Generated_Mesh_From_X3D.584", "Opponens_digiti_minimi_of_foot.l_Generated_Mesh_From_X3D.318", "Opponens_digiti_minimi_of_foot.r_Generated_Mesh_From_X3D.318", "Opponens_digiti_minimi_of_hand.l_Generated_Mesh_From_X3D.316", "Opponens_digiti_minimi_of_hand.r_Generated_Mesh_From_X3D.316"]}, {"part": "상지", "section": "손", "importance": 3, "ko": "충양근", "en": "Lumbricals", "origin": "심지굴근 힘줄", "insertion": "제2~5지 신전건막", "action": "MCP 굴곡, IP 신전", "note": "갈퀴손, 손가락 정교 운동과 연결됩니다.", "acu": "손가락 굴신 조절과 연결해 봅니다.", "id": "m039", "atlasNo": 3, "nerve": "1·2충양근 정중신경 / 3·4충양근 자신경", "matchTerms": ["lumbrical"], "nodeNames": ["Lumbrical_muscles_of_foot.l_Generated_Mesh_From_X3D.363", "Lumbrical_muscles_of_foot.r_Generated_Mesh_From_X3D.363", "Lumbricals_muscles_of_hand.l_Generated_Mesh_From_X3D.361", "Lumbricals_muscles_of_hand.r_Generated_Mesh_From_X3D.361"]}, {"part": "상지", "section": "손", "importance": 3, "ko": "골간근", "en": "Interossei", "origin": "중수골 사이", "insertion": "손가락 기저부, 신전건막", "action": "손가락 벌림·모음", "note": "DAB/PAD로 암기합니다. 등쪽은 벌림, 바닥쪽은 모음입니다.", "acu": "팔사 EX-UE9 주변과 연결해 볼 수 있습니다.", "id": "m040", "atlasNo": 4, "nerve": "자신경 깊은가지(deep branch ulnar n.)", "matchTerms": ["interossei muscles of hand", "interossei"], "nodeNames": ["Dorsal_interossei_muscles_of_foot.l_Generated_Mesh_From_X3D.980", "Dorsal_interossei_muscles_of_foot.r_Generated_Mesh_From_X3D.980", "dorsal_interossei_muscles_of_hand.l_Generated_Mesh_From_X3D.979", "dorsal_interossei_muscles_of_hand.r_Generated_Mesh_From_X3D.979", "Palmar_interossei_muscles_of_hand.l_Generated_Mesh_From_X3D.308", "Palmar_interossei_muscles_of_hand.r_Generated_Mesh_From_X3D.308", "Plantar_interossei_muscles.l_Generated_Mesh_From_X3D.296", "Plantar_interossei_muscles.r_Generated_Mesh_From_X3D.296"]}, {"part": "하지", "section": "둔부·고관절", "importance": 3, "ko": "장요근", "en": "Iliopsoas", "origin": "대요근: T12~L5 / 장골근: 장골와", "insertion": "대퇴골 소전자", "action": "고관절 굴곡", "note": "허리 전만, 고관절 굴곡 제한과 연결됩니다.", "acu": "충문 SP12, 기충 ST30 주변 고관절 굴곡과 연결됩니다.", "id": "m041", "atlasNo": 1, "nerve": "대요근: L1-3 앞가지 / 장골근: 넙다리신경(femoral n.)", "matchTerms": ["psoas major", "iliacus"], "nodeNames": ["Iliacus_muscle.l_Generated_Mesh_From_X3D.478", "Iliacus_muscle.r_Generated_Mesh_From_X3D.478"]}, {"part": "하지", "section": "둔부·고관절", "importance": 3, "ko": "대둔근", "en": "Gluteus maximus", "origin": "장골 후면, 천골, 미골", "insertion": "장경인대, 대퇴골 둔근조면", "action": "고관절 신전, 외회전", "note": "계단 오르기, 일어서기 동작에서 중요합니다.", "acu": "환도 GB30, 승부 BL36 주변과 연결됩니다.", "id": "m042", "atlasNo": 2, "nerve": "아래볼기신경(inferior gluteal n.), L5-S2", "matchTerms": ["gluteus maximus"], "nodeNames": ["Gluteus_maximus_muscle.l_Generated_Mesh_From_X3D.488", "Gluteus_maximus_muscle.r_Generated_Mesh_From_X3D.488"]}, {"part": "하지", "section": "둔부·고관절", "importance": 3, "ko": "중둔근", "en": "Gluteus medius", "origin": "장골 외측면", "insertion": "대퇴골 대전자", "action": "고관절 외전, 골반 안정화", "note": "약화 시 Trendelenburg gait와 연결됩니다.", "acu": "환도 GB30, 거료 GB29 주변과 연결됩니다.", "id": "m043", "atlasNo": 3, "nerve": "위볼기신경(superior gluteal n.), L4-S1", "matchTerms": ["gluteus medius"], "nodeNames": ["Gluteus_medius_muscle.l_Generated_Mesh_From_X3D.486", "Gluteus_medius_muscle.r_Generated_Mesh_From_X3D.486"]}, {"part": "하지", "section": "둔부·고관절", "importance": 2, "ko": "소둔근", "en": "Gluteus minimus", "origin": "장골 외측면", "insertion": "대퇴골 대전자 앞쪽", "action": "고관절 외전, 내회전", "note": "중둔근과 함께 골반 안정화에 관여합니다.", "acu": "둔부 심부 통증과 연결됩니다.", "id": "m044", "atlasNo": 4, "nerve": "위볼기신경(superior gluteal n.), L4-S1", "matchTerms": ["gluteus minimus"], "nodeNames": ["Gluteus_minimus_muscle.l_Generated_Mesh_From_X3D.484", "Gluteus_minimus_muscle.r_Generated_Mesh_From_X3D.484"]}, {"part": "하지", "section": "둔부·고관절", "importance": 3, "ko": "대퇴근막장근", "en": "Tensor fasciae latae", "origin": "전상장골극, 장골능", "insertion": "장경인대", "action": "고관절 굴곡·외전·내회전, 무릎 안정화", "note": "장경인대 긴장, 외측 무릎 통증과 관련됩니다.", "acu": "풍시 GB31, 비관 ST31 주변과 연결됩니다.", "id": "m045", "atlasNo": 5, "nerve": "위볼기신경(superior gluteal n.), L4-S1", "matchTerms": ["tensor fasciae latae"], "nodeNames": ["Tensor_fasciae_latae.l_Generated_Mesh_From_X3D.162", "Tensor_fasciae_latae.r_Generated_Mesh_From_X3D.162"]}, {"part": "하지", "section": "둔부·고관절", "importance": 3, "ko": "이상근", "en": "Piriformis", "origin": "천골 전면", "insertion": "대퇴골 대전자", "action": "고관절 외회전, 굴곡 상태에서는 외전", "note": "좌골신경통, 이상근증후군과 연결해 공부합니다.", "acu": "환도 GB30 주변 자침 주의와 연결됩니다.", "id": "m046", "atlasNo": 6, "nerve": "이상근신경(nerve to piriformis), S1-2", "matchTerms": ["piriformis"], "nodeNames": ["Piriformis_muscle.l_Generated_Mesh_From_X3D.298", "Piriformis_muscle.r_Generated_Mesh_From_X3D.298"]}, {"part": "하지", "section": "둔부·고관절", "importance": 2, "ko": "내폐쇄근", "en": "Obturator internus", "origin": "폐쇄막 안쪽면", "insertion": "대퇴골 대전자 부근", "action": "고관절 외회전", "note": "심부 외회전근군입니다.", "acu": "둔부 심부 구조 이해에 도움이 됩니다.", "id": "m047", "atlasNo": 7, "nerve": "내폐쇄근신경(nerve to obturator internus), L5-S2", "matchTerms": ["obturator internus"], "nodeNames": ["Obturator_internus.l_Generated_Mesh_From_X3D.323", "Obturator_internus.r_Generated_Mesh_From_X3D.323"]}, {"part": "하지", "section": "둔부·고관절", "importance": 2, "ko": "외폐쇄근", "en": "Obturator externus", "origin": "폐쇄막 바깥면", "insertion": "대퇴골 전자와", "action": "고관절 외회전", "note": "고관절 심부 안정화에 관여합니다.", "acu": "고관절 심부 구조 이해에 도움이 됩니다.", "id": "m048", "atlasNo": 8, "nerve": "폐쇄신경(obturator n.), L3-4", "matchTerms": ["obturator externus"], "nodeNames": ["Obturator_externus.l_Generated_Mesh_From_X3D.324", "Obturator_externus.r_Generated_Mesh_From_X3D.324"]}, {"part": "하지", "section": "둔부·고관절", "importance": 2, "ko": "대퇴방형근", "en": "Quadratus femoris", "origin": "좌골결절", "insertion": "대퇴골 전자간능", "action": "고관절 외회전, 내전 보조", "note": "심부 외회전근군입니다.", "acu": "좌골결절 주변 통증과 연결됩니다.", "id": "m049", "atlasNo": 9, "nerve": "대퇴방형근신경(nerve to quadratus femoris), L4-S1", "matchTerms": ["quadratus femoris"], "nodeNames": ["Quadratus_femoris_muscle.l_Generated_Mesh_From_X3D.256", "Quadratus_femoris_muscle.r_Generated_Mesh_From_X3D.256"]}, {"part": "하지", "section": "대퇴 전면", "importance": 3, "ko": "대퇴직근", "en": "Rectus femoris", "origin": "전하장골극", "insertion": "슬개골, 경골조면", "action": "고관절 굴곡, 무릎 신전", "note": "대퇴사두근 중 고관절과 무릎을 모두 지나는 근육입니다.", "acu": "비관 ST31, 양구 ST34 주변과 연결됩니다.", "id": "m050", "atlasNo": 1, "nerve": "넙다리신경(femoral n.), L2-4", "matchTerms": ["rectus femoris"], "nodeNames": ["Rectus_femoris_muscle.l_Generated_Mesh_From_X3D.245", "Rectus_femoris_muscle.r_Generated_Mesh_From_X3D.245"]}, {"part": "하지", "section": "대퇴 전면", "importance": 3, "ko": "외측광근", "en": "Vastus lateralis", "origin": "대퇴골 대전자, 조선 외측", "insertion": "슬개골, 경골조면", "action": "무릎 신전", "note": "대퇴 외측 큰 근육입니다.", "acu": "풍시 GB31, 양릉천 GB34 주변 하지 외측과 연결됩니다.", "id": "m051", "atlasNo": 2, "nerve": "넙다리신경(femoral n.), L2-4", "matchTerms": ["vastus lateralis"], "nodeNames": ["Vastus_lateralis_muscle.l_Generated_Mesh_From_X3D.128", "Vastus_lateralis_muscle.r_Generated_Mesh_From_X3D.128"]}, {"part": "하지", "section": "대퇴 전면", "importance": 3, "ko": "내측광근", "en": "Vastus medialis", "origin": "대퇴골 조선 내측", "insertion": "슬개골, 경골조면", "action": "무릎 신전, 슬개골 안정화", "note": "슬개골 안정화, 무릎 전면 통증에서 중요합니다.", "acu": "혈해 SP10 주변과 연결됩니다.", "id": "m052", "atlasNo": 3, "nerve": "넙다리신경(femoral n.), L2-4", "matchTerms": ["vastus medialis"], "nodeNames": ["Vastus_medialis_muscle.l_Generated_Mesh_From_X3D.127", "Vastus_medialis_muscle.r_Generated_Mesh_From_X3D.127"]}, {"part": "하지", "section": "대퇴 전면", "importance": 2, "ko": "중간광근", "en": "Vastus intermedius", "origin": "대퇴골 전면", "insertion": "슬개골, 경골조면", "action": "무릎 신전", "note": "대퇴직근 깊은 곳에 위치합니다.", "acu": "대퇴 전면 심부 구조 이해에 도움이 됩니다.", "id": "m053", "atlasNo": 4, "nerve": "넙다리신경(femoral n.), L2-4", "matchTerms": ["vastus intermedius"], "nodeNames": ["Vastus_intermedius_muscle.l_Generated_Mesh_From_X3D.129", "Vastus_intermedius_muscle.r_Generated_Mesh_From_X3D.129"]}, {"part": "하지", "section": "대퇴 전면", "importance": 3, "ko": "봉공근", "en": "Sartorius", "origin": "전상장골극", "insertion": "경골 내측면, 거위발 부위", "action": "고관절 굴곡·외전·외회전, 무릎 굴곡", "note": "인체에서 가장 긴 근육입니다. 거위발 부위와 연결됩니다.", "acu": "족삼리 ST36, 음릉천 SP9 주변 무릎 내측과 연결됩니다.", "id": "m054", "atlasNo": 5, "nerve": "넙다리신경(femoral n.), L2-4", "matchTerms": ["sartorius"], "nodeNames": ["Sartorius_muscle.l_Generated_Mesh_From_X3D.238", "Sartorius_muscle.r_Generated_Mesh_From_X3D.238"]}, {"part": "하지", "section": "대퇴 내측", "importance": 2, "ko": "치골근", "en": "Pectineus", "origin": "치골 상지", "insertion": "대퇴골 치골근선", "action": "고관절 내전, 굴곡 보조", "note": "대퇴 내측 상부 근육입니다.", "acu": "기충 ST30, 충문 SP12 주변과 연결됩니다.", "id": "m055", "atlasNo": 1, "nerve": "넙다리신경(femoral n.) ± 폐쇄신경(obturator n.)", "matchTerms": ["pectineus"], "nodeNames": ["Pectineus_muscle.l_Generated_Mesh_From_X3D.302", "Pectineus_muscle.r_Generated_Mesh_From_X3D.302"]}, {"part": "하지", "section": "대퇴 내측", "importance": 3, "ko": "장내전근", "en": "Adductor longus", "origin": "치골체", "insertion": "대퇴골 조선 중간", "action": "고관절 내전", "note": "내전근군의 대표 근육입니다.", "acu": "음렴 LR11, 족오리 LR10 주변과 연결됩니다.", "id": "m056", "atlasNo": 2, "nerve": "폐쇄신경(obturator n.), L2-4", "matchTerms": ["adductor longus"], "nodeNames": ["Adductor_longus.l_Generated_Mesh_From_X3D.1012", "Adductor_longus.r_Generated_Mesh_From_X3D.1012", "Adductor_pollicis_longus.l_Generated_Mesh_From_X3D.1009", "Adductor_pollicis_longus.r_Generated_Mesh_From_X3D.1009"]}, {"part": "하지", "section": "대퇴 내측", "importance": 2, "ko": "단내전근", "en": "Adductor brevis", "origin": "치골하지", "insertion": "대퇴골 조선 상부", "action": "고관절 내전", "note": "장내전근 깊은 곳에 있습니다.", "acu": "대퇴 내측 심부 구조 이해에 도움이 됩니다.", "id": "m057", "atlasNo": 3, "nerve": "폐쇄신경(obturator n.), L2-4", "matchTerms": ["adductor brevis"], "nodeNames": ["Adductor_brevis.l_Generated_Mesh_From_X3D.1013", "Adductor_brevis.r_Generated_Mesh_From_X3D.1013", "Oblique_head_of_adductor_policis_brevis.l_Generated_Mesh_From_X3D.331", "Oblique_head_of_adductor_policis_brevis.r_Generated_Mesh_From_X3D.331", "Transverse_head_of_adductor_pollicis_brevis.l_Generated_Mesh_From_X3D.146", "Transverse_head_of_adductor_pollicis_brevis.r_Generated_Mesh_From_X3D.146"]}, {"part": "하지", "section": "대퇴 내측", "importance": 3, "ko": "대내전근", "en": "Adductor magnus", "origin": "치골하지, 좌골결절", "insertion": "대퇴골 조선, 내전근결절", "action": "고관절 내전, 후방섬유는 신전", "note": "내전근 중 가장 크고, 후방섬유는 햄스트링처럼 작용합니다.", "acu": "대퇴 내측 통증, 좌골결절 주변과 연결됩니다.", "id": "m058", "atlasNo": 4, "nerve": "폐쇄신경(obturator n.) + 경골부분 궁둥신경(tibial sciatic part)", "matchTerms": ["adductor magnus"], "nodeNames": ["Adductor_magnus.l_Generated_Mesh_From_X3D.1011", "Adductor_magnus.r_Generated_Mesh_From_X3D.1011"]}, {"part": "하지", "section": "대퇴 내측", "importance": 2, "ko": "박근", "en": "Gracilis", "origin": "치골체, 치골하지", "insertion": "경골 내측면, 거위발 부위", "action": "고관절 내전, 무릎 굴곡", "note": "거위발을 구성하는 근육입니다.", "acu": "음릉천 SP9, 혈해 SP10 주변 무릎 내측과 연결됩니다.", "id": "m059", "atlasNo": 5, "nerve": "폐쇄신경(obturator n.), L2-4", "matchTerms": ["gracilis"], "nodeNames": ["Gracilis_muscle.l_Generated_Mesh_From_X3D.482", "Gracilis_muscle.r_Generated_Mesh_From_X3D.482"]}, {"part": "하지", "section": "대퇴 후면", "importance": 3, "ko": "대퇴이두근 장두", "en": "Biceps femoris long head", "origin": "좌골결절", "insertion": "비골두", "action": "고관절 신전, 무릎 굴곡", "note": "햄스트링 외측 구성입니다.", "acu": "승부 BL36, 위중 BL40 주변과 연결됩니다.", "id": "m060", "atlasNo": 1, "nerve": "궁둥신경 경골부분(tibial division sciatic n.), L5-S2", "matchTerms": ["biceps femoris long head"], "nodeNames": ["Long_head_of_biceps_femoris_muscle.l_Generated_Mesh_From_X3D.379", "Long_head_of_biceps_femoris_muscle.r_Generated_Mesh_From_X3D.379"]}, {"part": "하지", "section": "대퇴 후면", "importance": 2, "ko": "대퇴이두근 단두", "en": "Biceps femoris short head", "origin": "대퇴골 조선", "insertion": "비골두", "action": "무릎 굴곡", "note": "고관절을 지나지 않는 햄스트링 구성입니다.", "acu": "대퇴 후외측 통증과 연결됩니다.", "id": "m061", "atlasNo": 2, "nerve": "궁둥신경 종아리신경부분(common fibular division sciatic n.), L5-S2", "matchTerms": ["biceps femoris short head"], "nodeNames": ["Short_head_of_biceps_femoris_muscle.l_Generated_Mesh_From_X3D.214", "Short_head_of_biceps_femoris_muscle.r_Generated_Mesh_From_X3D.214"]}, {"part": "하지", "section": "대퇴 후면", "importance": 3, "ko": "반건양근", "en": "Semitendinosus", "origin": "좌골결절", "insertion": "경골 내측면, 거위발 부위", "action": "고관절 신전, 무릎 굴곡, 하퇴 내회전", "note": "햄스트링 내측 구성입니다.", "acu": "승부 BL36, 위중 BL40, 음곡 KI10 주변과 연결됩니다.", "id": "m062", "atlasNo": 3, "nerve": "궁둥신경 경골부분(tibial division sciatic n.), L5-S2", "matchTerms": ["semitendinosus"], "nodeNames": ["Semitendinosus_muscle.l_Generated_Mesh_From_X3D.223", "Semitendinosus_muscle.r_Generated_Mesh_From_X3D.223"]}, {"part": "하지", "section": "대퇴 후면", "importance": 3, "ko": "반막양근", "en": "Semimembranosus", "origin": "좌골결절", "insertion": "경골 내측과 후면", "action": "고관절 신전, 무릎 굴곡, 하퇴 내회전", "note": "햄스트링 내측 깊은 근육입니다.", "acu": "대퇴 후내측, 무릎 후내측 통증과 연결됩니다.", "id": "m063", "atlasNo": 4, "nerve": "궁둥신경 경골부분(tibial division sciatic n.), L5-S2", "matchTerms": ["semimembranosus"], "nodeNames": ["Semimembranosus_muscle.l_Generated_Mesh_From_X3D.229", "Semimembranosus_muscle.r_Generated_Mesh_From_X3D.229"]}, {"part": "하지", "section": "하퇴 전면", "importance": 3, "ko": "전경골근", "en": "Tibialis anterior", "origin": "경골 외측면, 골간막", "insertion": "내측설상골, 제1중족골", "action": "발등굽힘, 발 안쪽번짐", "note": "약화 시 foot drop과 연결됩니다.", "acu": "족삼리 ST36, 상거허 ST37 주변과 연결됩니다.", "id": "m064", "atlasNo": 1, "nerve": "깊은종아리신경(deep fibular n.), L4-S1", "matchTerms": ["tibialis anterior"], "nodeNames": ["Tibialis_anterior_muscle.l_Generated_Mesh_From_X3D.154", "Tibialis_anterior_muscle.r_Generated_Mesh_From_X3D.154"]}, {"part": "하지", "section": "하퇴 전면", "importance": 2, "ko": "장무지신근", "en": "Extensor hallucis longus", "origin": "비골 전면, 골간막", "insertion": "엄지발가락 원위지골", "action": "엄지발가락 신전, 발등굽힘 보조", "note": "엄지발가락 신전에 중요합니다.", "acu": "태충 LR3 주변 엄지발가락 움직임과 연결됩니다.", "id": "m065", "atlasNo": 2, "nerve": "깊은종아리신경(deep fibular n.), L4-S1", "matchTerms": ["extensor pollicis longus", "extensor hallucis longus"], "nodeNames": ["Extensor_hallucis_longus.l_Generated_Mesh_From_X3D.969", "Extensor_hallucis_longus.r_Generated_Mesh_From_X3D.969"]}, {"part": "하지", "section": "하퇴 전면", "importance": 2, "ko": "장지신근", "en": "Extensor digitorum longus", "origin": "경골 외측과, 비골 전면", "insertion": "제2~5발가락", "action": "발가락 신전, 발등굽힘", "note": "발가락 펴기와 발등굽힘에 관여합니다.", "acu": "해계 ST41 주변과 연결됩니다.", "id": "m066", "atlasNo": 3, "nerve": "깊은종아리신경(deep fibular n.), L4-S1", "matchTerms": ["extensor digitorum longus"], "nodeNames": ["Extensor_digitorum_longus.l_Generated_Mesh_From_X3D.972", "Extensor_digitorum_longus.r_Generated_Mesh_From_X3D.972"]}, {"part": "하지", "section": "하퇴 전면", "importance": 1, "ko": "제3비골근", "en": "Fibularis tertius", "origin": "비골 원위부", "insertion": "제5중족골", "action": "발등굽힘, 발 가쪽번짐", "note": "하퇴 전면과 외측 기능을 함께 갖습니다.", "acu": "발목 외측 움직임과 연결됩니다.", "id": "m067", "atlasNo": 4, "nerve": "깊은종아리신경(deep fibular n.), L4-S1", "matchTerms": ["fibularis tertius", "peroneus tertius"], "nodeNames": ["Fibularis_tertius.l_Generated_Mesh_From_X3D.855", "Fibularis_tertius.r_Generated_Mesh_From_X3D.855"]}, {"part": "하지", "section": "하퇴 외측", "importance": 3, "ko": "장비골근", "en": "Fibularis longus", "origin": "비골두, 비골 외측면 상부", "insertion": "제1중족골, 내측설상골", "action": "발 가쪽번짐, 발바닥굽힘 보조, 아치 유지", "note": "발목 외측 안정화와 발 아치 유지에 중요합니다.", "acu": "양릉천 GB34, 현종 GB39 주변과 연결됩니다.", "id": "m068", "atlasNo": 1, "nerve": "얕은종아리신경(superficial fibular n.), L5-S2", "matchTerms": ["fibularis longus", "peroneus longus"], "nodeNames": ["Fibularis_longus.l_Generated_Mesh_From_X3D.857", "Fibularis_longus.r_Generated_Mesh_From_X3D.857"]}, {"part": "하지", "section": "하퇴 외측", "importance": 2, "ko": "단비골근", "en": "Fibularis brevis", "origin": "비골 외측면 하부", "insertion": "제5중족골", "action": "발 가쪽번짐", "note": "발목 염좌 후 외측 안정화와 관련됩니다.", "acu": "구허 GB40 주변 발목 외측과 연결됩니다.", "id": "m069", "atlasNo": 2, "nerve": "얕은종아리신경(superficial fibular n.), L5-S2", "matchTerms": ["fibularis brevis", "peroneus brevis"], "nodeNames": ["Fibularis_brevis.l_Generated_Mesh_From_X3D.859", "Fibularis_brevis.r_Generated_Mesh_From_X3D.859"]}, {"part": "하지", "section": "하퇴 후면", "importance": 3, "ko": "비복근", "en": "Gastrocnemius", "origin": "대퇴골 내측·외측과", "insertion": "종골, 아킬레스건", "action": "발바닥굽힘, 무릎 굴곡", "note": "종아리 표층 근육입니다. 무릎과 발목을 모두 지납니다.", "acu": "승산 BL57, 승근 BL56 주변과 연결됩니다.", "id": "m070", "atlasNo": 1, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["gastrocnemius"], "nodeNames": ["Lateral_head_of_gastrocnemius.l_Generated_Mesh_From_X3D.405", "Lateral_head_of_gastrocnemius.r_Generated_Mesh_From_X3D.405", "Medial_head_of_gastrocnemius.l_Generated_Mesh_From_X3D.355", "Medial_head_of_gastrocnemius.r_Generated_Mesh_From_X3D.355"]}, {"part": "하지", "section": "하퇴 후면", "importance": 3, "ko": "가자미근", "en": "Soleus", "origin": "비골두, 경골 가자미근선", "insertion": "종골, 아킬레스건", "action": "발바닥굽힘", "note": "종아리 펌프 기능에 중요합니다.", "acu": "승산 BL57, 태계 KI3 주변과 연결됩니다.", "id": "m071", "atlasNo": 2, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["soleus"], "nodeNames": ["Soleus_muscle.l_Generated_Mesh_From_X3D.212", "Soleus_muscle.r_Generated_Mesh_From_X3D.212"]}, {"part": "하지", "section": "하퇴 후면", "importance": 1, "ko": "족저근", "en": "Plantaris", "origin": "대퇴골 외측상과 부근", "insertion": "종골", "action": "발바닥굽힘 보조", "note": "작고 변이가 많습니다.", "acu": "하퇴 후면 구조 이해에 도움이 됩니다.", "id": "m072", "atlasNo": 3, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["plantaris"], "nodeNames": ["Plantaris_muscle.l_Generated_Mesh_From_X3D.294", "Plantaris_muscle.r_Generated_Mesh_From_X3D.294"]}, {"part": "하지", "section": "하퇴 후면", "importance": 3, "ko": "후경골근", "en": "Tibialis posterior", "origin": "경골·비골 후면, 골간막", "insertion": "주상골, 설상골, 중족골", "action": "발바닥굽힘, 발 안쪽번짐, 발 아치 유지", "note": "평발, 후경골건 기능장애와 연결됩니다.", "acu": "삼음교 SP6, 태계 KI3 주변과 연결됩니다.", "id": "m073", "atlasNo": 4, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["tibialis posterior"], "nodeNames": ["Tibialis_posterior_muscle.l_Generated_Mesh_From_X3D.152", "Tibialis_posterior_muscle.r_Generated_Mesh_From_X3D.152"]}, {"part": "하지", "section": "하퇴 후면", "importance": 2, "ko": "장지굴근", "en": "Flexor digitorum longus", "origin": "경골 후면", "insertion": "제2~5발가락 원위지골", "action": "발가락 굴곡", "note": "발가락 굽힘에 관여합니다.", "acu": "족저부 기능, 태계 KI3 주변과 연결됩니다.", "id": "m074", "atlasNo": 5, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["flexor digitorum longus"], "nodeNames": ["Flexor_digitorum_longus.l_Generated_Mesh_From_X3D.502", "Flexor_digitorum_longus.r_Generated_Mesh_From_X3D.502"]}, {"part": "하지", "section": "하퇴 후면", "importance": 2, "ko": "장무지굴근", "en": "Flexor hallucis longus", "origin": "비골 후면", "insertion": "엄지발가락 원위지골", "action": "엄지발가락 굴곡, 보행 추진", "note": "보행 추진기에 중요합니다.", "acu": "태계 KI3, 태충 LR3 주변 엄지발가락 기능과 연결됩니다.", "id": "m075", "atlasNo": 6, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["flexor pollicis longus", "flexor hallucis longus"], "nodeNames": ["Flexor_hallucis_longus.l_Generated_Mesh_From_X3D.496", "Flexor_hallucis_longus.r_Generated_Mesh_From_X3D.496"]}, {"part": "하지", "section": "하퇴 후면", "importance": 2, "ko": "슬와근", "en": "Popliteus", "origin": "대퇴골 외측과, 외측반월판", "insertion": "경골 후면 상부", "action": "무릎 잠금 해제, 무릎 굴곡 보조", "note": "무릎 후면 통증, 잠금 해제 기능과 연결됩니다.", "acu": "위중 BL40 주변과 연결됩니다.", "id": "m076", "atlasNo": 7, "nerve": "정강신경(tibial n.), L4-S3", "matchTerms": ["popliteus"], "nodeNames": ["Popliteus_muscle.l_Generated_Mesh_From_X3D.290", "Popliteus_muscle.r_Generated_Mesh_From_X3D.290"]}, {"part": "몸통", "section": "등·허리", "importance": 3, "ko": "척주기립근", "en": "Erector spinae", "origin": "천골, 장골능, 요추 극돌기", "insertion": "늑골, 척추 횡돌기·극돌기, 두개골", "action": "척추 신전, 측굴", "note": "요통, 자세 유지에서 매우 중요합니다.", "acu": "방광경 배수혈, 요배부 아시혈과 연결됩니다.", "id": "m077", "atlasNo": 1, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["iliocostalis", "longissimus", "spinalis"], "nodeNames": ["Iliocostalis_colli_muscle.l_Generated_Mesh_From_X3D.474", "Iliocostalis_colli_muscle.r_Generated_Mesh_From_X3D.474", "Iliocostalis_lumborum_muscle.l_Generated_Mesh_From_X3D.472", "Iliocostalis_lumborum_muscle.r_Generated_Mesh_From_X3D.472", "Iliocostalis_thoracis_muscle.l_Generated_Mesh_From_X3D.470", "Iliocostalis_thoracis_muscle.r_Generated_Mesh_From_X3D.470", "Longissimus_capitis.l_Generated_Mesh_From_X3D.375", "Longissimus_capitis.r_Generated_Mesh_From_X3D.375", "Longissimus_colli_muscle.l_Generated_Mesh_From_X3D.373", "Longissimus_colli_muscle.r_Generated_Mesh_From_X3D.373", "Longissimus_thoracis.r.002_Generated_Mesh_From_X3D.369", "Longissimus_thoracis.r_Generated_Mesh_From_X3D.369", "Longissimus_thoracis_muscle.l_Generated_Mesh_From_X3D.371", "Longissimus_thoracis_muscle.r_Generated_Mesh_From_X3D.371", "Semispinalis_colli_muscle.l_Generated_Mesh_From_X3D.227", "Semispinalis_colli_muscle.r_Generated_Mesh_From_X3D.227", "Semispinalis_thoracis.l_Generated_Mesh_From_X3D.225", "Semispinalis_thoracis.r_Generated_Mesh_From_X3D.225", "Spinalis_capitis_muscle.l_Generated_Mesh_From_X3D.210", "Spinalis_capitis_muscle.r_Generated_Mesh_From_X3D.210", "Spinalis_colli_muscle.l_Generated_Mesh_From_X3D.208", "Spinalis_colli_muscle.r_Generated_Mesh_From_X3D.208", "Spinalis_thoracis_muscle.l_Generated_Mesh_From_X3D.206", "Spinalis_thoracis_muscle.r_Generated_Mesh_From_X3D.206"]}, {"part": "몸통", "section": "등·허리", "importance": 2, "ko": "장늑근", "en": "Iliocostalis", "origin": "천골, 장골능, 하부 늑골", "insertion": "상부 늑골, 경추 횡돌기", "action": "척추 신전, 측굴", "note": "척주기립근의 외측 구성입니다.", "acu": "요배부 방광경 라인과 연결됩니다.", "id": "m078", "atlasNo": 2, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["iliocostalis"], "nodeNames": ["Iliocostalis_colli_muscle.l_Generated_Mesh_From_X3D.474", "Iliocostalis_colli_muscle.r_Generated_Mesh_From_X3D.474", "Iliocostalis_lumborum_muscle.l_Generated_Mesh_From_X3D.472", "Iliocostalis_lumborum_muscle.r_Generated_Mesh_From_X3D.472", "Iliocostalis_thoracis_muscle.l_Generated_Mesh_From_X3D.470", "Iliocostalis_thoracis_muscle.r_Generated_Mesh_From_X3D.470"]}, {"part": "몸통", "section": "등·허리", "importance": 2, "ko": "최장근", "en": "Longissimus", "origin": "천골, 요추, 흉추 횡돌기", "insertion": "흉추·경추 횡돌기, 유양돌기", "action": "척추 신전, 측굴", "note": "척주기립근의 중간 구성입니다.", "acu": "방광경 내측 라인과 연결됩니다.", "id": "m079", "atlasNo": 3, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["longissimus"], "nodeNames": ["Longissimus_capitis.l_Generated_Mesh_From_X3D.375", "Longissimus_capitis.r_Generated_Mesh_From_X3D.375", "Longissimus_colli_muscle.l_Generated_Mesh_From_X3D.373", "Longissimus_colli_muscle.r_Generated_Mesh_From_X3D.373", "Longissimus_thoracis.r.002_Generated_Mesh_From_X3D.369", "Longissimus_thoracis.r_Generated_Mesh_From_X3D.369", "Longissimus_thoracis_muscle.l_Generated_Mesh_From_X3D.371", "Longissimus_thoracis_muscle.r_Generated_Mesh_From_X3D.371"]}, {"part": "몸통", "section": "등·허리", "importance": 2, "ko": "극근", "en": "Spinalis", "origin": "하부 경추·상부 흉추 극돌기", "insertion": "상부 척추 극돌기", "action": "척추 신전", "note": "척주기립근의 내측 구성입니다.", "acu": "독맥 라인 주변 구조와 연결됩니다.", "id": "m080", "atlasNo": 4, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["spinalis"], "nodeNames": ["Semispinalis_colli_muscle.l_Generated_Mesh_From_X3D.227", "Semispinalis_colli_muscle.r_Generated_Mesh_From_X3D.227", "Semispinalis_thoracis.l_Generated_Mesh_From_X3D.225", "Semispinalis_thoracis.r_Generated_Mesh_From_X3D.225", "Spinalis_capitis_muscle.l_Generated_Mesh_From_X3D.210", "Spinalis_capitis_muscle.r_Generated_Mesh_From_X3D.210", "Spinalis_colli_muscle.l_Generated_Mesh_From_X3D.208", "Spinalis_colli_muscle.r_Generated_Mesh_From_X3D.208", "Spinalis_thoracis_muscle.l_Generated_Mesh_From_X3D.206", "Spinalis_thoracis_muscle.r_Generated_Mesh_From_X3D.206"]}, {"part": "몸통", "section": "등·허리", "importance": 3, "ko": "다열근", "en": "Multifidus", "origin": "천골, 후상장골극, 척추 횡돌기", "insertion": "위쪽 척추 극돌기", "action": "척추 안정화, 신전, 회전 조절", "note": "만성요통, 척추 안정화에서 매우 중요합니다.", "acu": "요부 심부 안정화, 협척혈과 연결해 볼 수 있습니다.", "id": "m081", "atlasNo": 5, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["multifidus"], "nodeNames": ["Multifidus_colli_muscle.l_Generated_Mesh_From_X3D.345", "Multifidus_colli_muscle.r_Generated_Mesh_From_X3D.345", "Multifidus_lumborum.l_Generated_Mesh_From_X3D.343", "Multifidus_lumborum.r_Generated_Mesh_From_X3D.343", "Multifidus_thoracis.l_Generated_Mesh_From_X3D.341", "Multifidus_thoracis.r_Generated_Mesh_From_X3D.341"]}, {"part": "몸통", "section": "등·허리", "importance": 2, "ko": "회선근", "en": "Rotatores", "origin": "척추 횡돌기", "insertion": "위쪽 척추 극돌기", "action": "척추 회전, 고유수용감각", "note": "작지만 척추 미세 조절에 관여합니다.", "acu": "협척혈 주변 심부 구조 이해에 도움됩니다.", "id": "m082", "atlasNo": 6, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["rotatores"], "nodeNames": []}, {"part": "몸통", "section": "등·허리", "importance": 3, "ko": "요방형근", "en": "Quadratus lumborum", "origin": "장골능, 장요인대", "insertion": "제12늑골, L1~L4 횡돌기", "action": "허리 측굴, 골반 거상, 제12늑골 고정", "note": "허리 옆 통증, 골반 높이 차이와 연결됩니다.", "acu": "신수 BL23, 지실 BL52 주변 요부 통증과 연결됩니다.", "id": "m083", "atlasNo": 7, "nerve": "T12-L4 앞가지(anterior rami)", "matchTerms": ["quadratus lumborum"], "nodeNames": ["Quadratus_lumborum_muscle.l_Generated_Mesh_From_X3D.255", "Quadratus_lumborum_muscle.r_Generated_Mesh_From_X3D.255"]}, {"part": "몸통", "section": "복부·호흡", "importance": 3, "ko": "복직근", "en": "Rectus abdominis", "origin": "치골능, 치골결합", "insertion": "검상돌기, 제5~7늑연골", "action": "체간 굴곡, 골반 후방경사", "note": "복부 전면 굴곡 근육입니다.", "acu": "중완 CV12, 관원 CV4 등 전복부 구조와 연결됩니다.", "id": "m084", "atlasNo": 1, "nerve": "가슴배신경(thoracoabdominal nn., T6-12)", "matchTerms": ["rectus abdominis"], "nodeNames": ["Rectus_abdominis_muscle.l_Generated_Mesh_From_X3D.249", "Rectus_abdominis_muscle.r_Generated_Mesh_From_X3D.249"]}, {"part": "몸통", "section": "복부·호흡", "importance": 3, "ko": "외복사근", "en": "External oblique", "origin": "제5~12늑골", "insertion": "백선, 치골결절, 장골능", "action": "체간 굴곡, 반대쪽 회전, 복압 증가", "note": "몸통 회전과 복압에 중요합니다.", "acu": "협복부, 대맥 GB26 주변과 연결됩니다.", "id": "m085", "atlasNo": 2, "nerve": "가슴배신경 + 장골하복신경/장골서혜신경", "matchTerms": ["external abdominal oblique"], "nodeNames": ["External_abdominal_oblique.l_Generated_Mesh_From_X3D.962", "External_abdominal_oblique.r_Generated_Mesh_From_X3D.962"]}, {"part": "몸통", "section": "복부·호흡", "importance": 3, "ko": "내복사근", "en": "Internal oblique", "origin": "흉요근막, 장골능, 서혜인대", "insertion": "제10~12늑골, 백선, 치골", "action": "체간 굴곡, 같은쪽 회전, 복압 증가", "note": "외복사근과 반대 방향 회전 관계로 공부합니다.", "acu": "복부 측면, 대맥 GB26 주변과 연결됩니다.", "id": "m086", "atlasNo": 3, "nerve": "가슴배신경 + 장골하복신경/장골서혜신경", "matchTerms": ["internal abdominal oblique"], "nodeNames": ["Internal_abdominal_oblique.l_Generated_Mesh_From_X3D.456", "Internal_abdominal_oblique.r_Generated_Mesh_From_X3D.456"]}, {"part": "몸통", "section": "복부·호흡", "importance": 3, "ko": "복횡근", "en": "Transversus abdominis", "origin": "제7~12늑연골, 흉요근막, 장골능, 서혜인대", "insertion": "백선, 치골", "action": "복압 증가, 코어 안정화", "note": "코어 안정화의 핵심입니다.", "acu": "복압 조절, 단전 부위 안정화와 연결해 볼 수 있습니다.", "id": "m087", "atlasNo": 4, "nerve": "가슴배신경 + 장골하복신경/장골서혜신경", "matchTerms": ["transversus abdominis", "transverse abdominal"], "nodeNames": ["Transversus_abdominis_muscle.l_Generated_Mesh_From_X3D.140", "Transversus_abdominis_muscle.r_Generated_Mesh_From_X3D.140"]}, {"part": "몸통", "section": "복부·호흡", "importance": 3, "ko": "횡격막", "en": "Diaphragm", "origin": "검상돌기, 하부 늑골, 요추부", "insertion": "중심건", "action": "흡기, 복압 조절", "note": "호흡의 핵심 근육입니다.", "acu": "흉복부 호흡, 거궐 CV14·중완 CV12 주변과 연결해 볼 수 있습니다.", "id": "m088", "atlasNo": 5, "nerve": "가로막신경(phrenic n.), C3-5", "matchTerms": ["diaphragm"], "nodeNames": ["Diaphragm_Generated_Mesh_From_X3D.981"]}, {"part": "두경부", "section": "목", "importance": 3, "ko": "흉쇄유돌근", "en": "Sternocleidomastoid", "origin": "흉골병, 쇄골 내측", "insertion": "측두골 유양돌기, 상항선", "action": "반대쪽 회전, 같은쪽 측굴, 목 굴곡", "note": "목 통증, 두통, 사경과 관련됩니다.", "acu": "천용 SI17, 부돌 LI18 주변 자침 주의가 필요합니다.", "id": "m089", "atlasNo": 1, "nerve": "더부신경(CN XI), C2-3", "matchTerms": ["sternocleidomastoid"], "nodeNames": ["Sternocleidomastoid_muscle.l_Generated_Mesh_From_X3D.198", "Sternocleidomastoid_muscle.r_Generated_Mesh_From_X3D.198"]}, {"part": "두경부", "section": "목", "importance": 3, "ko": "전사각근", "en": "Anterior scalene", "origin": "C3~C6 횡돌기", "insertion": "제1늑골", "action": "목 측굴, 제1늑골 거상", "note": "흉곽출구증후군, 상완신경총과 연결됩니다.", "acu": "결분 ST12 주변 구조와 연결되어 자침 주의가 필요합니다.", "id": "m090", "atlasNo": 2, "nerve": "경추 앞가지(anterior rami of cervical spinal nn.)", "matchTerms": ["scalenus anterior", "anterior scalene"], "nodeNames": ["Scalene_anterior_muscle.l_Generated_Mesh_From_X3D.237", "Scalene_anterior_muscle.r_Generated_Mesh_From_X3D.237"]}, {"part": "두경부", "section": "목", "importance": 3, "ko": "중사각근", "en": "Middle scalene", "origin": "C2~C7 횡돌기", "insertion": "제1늑골", "action": "목 측굴, 제1늑골 거상", "note": "전사각근과 함께 상완신경총 통로를 이해할 때 중요합니다.", "acu": "경부 측면 자침 주의와 연결됩니다.", "id": "m091", "atlasNo": 3, "nerve": "경추 앞가지(anterior rami of cervical spinal nn.)", "matchTerms": ["scalenus medius", "middle scalene"], "nodeNames": ["Scalenus_medius_and_posterior.l_Generated_Mesh_From_X3D.235", "Scalenus_medius_and_posterior.r_Generated_Mesh_From_X3D.235"]}, {"part": "두경부", "section": "목", "importance": 2, "ko": "후사각근", "en": "Posterior scalene", "origin": "C4~C6 횡돌기", "insertion": "제2늑골", "action": "목 측굴, 제2늑골 거상", "note": "경부 측면 긴장과 관련됩니다.", "acu": "견정 GB21, 경부 측면 긴장과 연결됩니다.", "id": "m092", "atlasNo": 4, "nerve": "경추 앞가지(anterior rami of cervical spinal nn.)", "matchTerms": ["scalenus posterior", "posterior scalene"], "nodeNames": ["Scalenus_medius_and_posterior.l_Generated_Mesh_From_X3D.235", "Scalenus_medius_and_posterior.r_Generated_Mesh_From_X3D.235", "Scalenus_posterior.l_Generated_Mesh_From_X3D.233", "Scalenus_posterior.r_Generated_Mesh_From_X3D.233"]}, {"part": "두경부", "section": "목", "importance": 2, "ko": "두판상근", "en": "Splenius capitis", "origin": "항인대, C7~T3/4 극돌기", "insertion": "유양돌기, 상항선", "action": "목 신전, 같은쪽 회전", "note": "후경부 통증과 연결됩니다.", "acu": "풍지 GB20, 천주 BL10 주변과 연결됩니다.", "id": "m093", "atlasNo": 5, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["splenius capitis"], "nodeNames": ["Splenius_capitis_muscle.l_Generated_Mesh_From_X3D.204", "Splenius_capitis_muscle.r_Generated_Mesh_From_X3D.204"]}, {"part": "두경부", "section": "목", "importance": 2, "ko": "경판상근", "en": "Splenius cervicis", "origin": "T3~T6 극돌기", "insertion": "C1~C3 횡돌기", "action": "목 신전, 같은쪽 회전", "note": "두판상근과 함께 후경부 신전·회전에 관여합니다.", "acu": "경항부 방광경 라인과 연결됩니다.", "id": "m094", "atlasNo": 6, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["splenius cervicis", "splenius colli"], "nodeNames": ["Splenius_colli_muscle.l_Generated_Mesh_From_X3D.202", "Splenius_colli_muscle.r_Generated_Mesh_From_X3D.202"]}, {"part": "두경부", "section": "목", "importance": 2, "ko": "두반극근", "en": "Semispinalis capitis", "origin": "상부 흉추·하부 경추 횡돌기", "insertion": "후두골", "action": "목 신전, 후두부 통증 관련", "note": "후두부 두통과 연결해서 볼 수 있습니다.", "acu": "풍지 GB20, 완골 GB12, 천주 BL10 주변과 연결됩니다.", "id": "m095", "atlasNo": 7, "nerve": "척수신경 뒤가지(dorsal rami)", "matchTerms": ["semispinalis capitis", "semispinalis colli", "spinalis capitis"], "nodeNames": ["Semispinalis_colli_muscle.l_Generated_Mesh_From_X3D.227", "Semispinalis_colli_muscle.r_Generated_Mesh_From_X3D.227", "Spinalis_capitis_muscle.l_Generated_Mesh_From_X3D.210", "Spinalis_capitis_muscle.r_Generated_Mesh_From_X3D.210"]}, {"part": "두경부", "section": "목", "importance": 3, "ko": "후두하근군", "en": "Suboccipital muscles", "origin": "C1, C2, 후두골 주변", "insertion": "후두골, C1, C2", "action": "머리 신전, 미세 회전 조절", "note": "긴장성 두통, 상부경추 움직임과 관련됩니다.", "acu": "풍지 GB20, 아문 GV15, 풍부 GV16 주변과 연결됩니다.", "id": "m096", "atlasNo": 8, "nerve": "뒤통수밑신경(suboccipital n., C1)", "matchTerms": ["rectus posterior major capitis", "rectus posterior minor capitis", "obliquus superior capitis", "obliquus inferior capitis"], "nodeNames": ["Obliquus_inferior_capitis_muscle.l_Generated_Mesh_From_X3D.327", "Obliquus_inferior_capitis_muscle.r_Generated_Mesh_From_X3D.327", "Obliquus_superior_capitis_muscle.l_Generated_Mesh_From_X3D.325", "Obliquus_superior_capitis_muscle.r_Generated_Mesh_From_X3D.325", "Rectus_posterior_major_capitis_muscle.l_Generated_Mesh_From_X3D.243", "Rectus_posterior_major_capitis_muscle.r_Generated_Mesh_From_X3D.243", "Rectus_posterior_minor_capitis_muscle.l_Generated_Mesh_From_X3D.242", "Rectus_posterior_minor_capitis_muscle.r_Generated_Mesh_From_X3D.242"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 3, "ko": "교근", "en": "Masseter", "origin": "광대활", "insertion": "하악골 각, 하악지", "action": "턱 올림, 저작", "note": "턱관절 통증, 이갈이와 연결됩니다.", "acu": "협거 ST6 주변과 연결됩니다.", "id": "m097", "atlasNo": 1, "nerve": "교근신경(masseteric n., V3)", "matchTerms": ["masseter"], "nodeNames": ["Deep_part_of_masseter.l_Generated_Mesh_From_X3D.988", "Deep_part_of_masseter.r_Generated_Mesh_From_X3D.988", "Superficial_part_of_masseter.l_Generated_Mesh_From_X3D.180", "Superficial_part_of_masseter.r_Generated_Mesh_From_X3D.180"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 3, "ko": "측두근", "en": "Temporalis", "origin": "측두와, 측두근막", "insertion": "하악골 근돌기", "action": "턱 올림, 턱 뒤당김", "note": "측두부 두통, 저작근 긴장과 관련됩니다.", "acu": "태양 EX-HN5, 두유 ST8 주변과 연결됩니다.", "id": "m098", "atlasNo": 2, "nerve": "깊은관자신경(deep temporal nn., V3)", "matchTerms": ["temporalis"], "nodeNames": ["Temporalis_muscle.l_Generated_Mesh_From_X3D.168", "Temporalis_muscle.r_Generated_Mesh_From_X3D.168"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 2, "ko": "내측익돌근", "en": "Medial pterygoid", "origin": "익상돌기, 상악골 부근", "insertion": "하악각 안쪽면", "action": "턱 올림, 턱 내밈", "note": "교근과 비슷한 방향으로 작용하는 심부 저작근입니다.", "acu": "턱관절 심부 구조 이해에 도움이 됩니다.", "id": "m099", "atlasNo": 3, "nerve": "안쪽날개근신경(medial pterygoid n., V3)", "matchTerms": ["medial pterygoid"], "nodeNames": ["Medial_pterygoid_muscle.l_Generated_Mesh_From_X3D.351", "Medial_pterygoid_muscle.r_Generated_Mesh_From_X3D.351"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 3, "ko": "외측익돌근", "en": "Lateral pterygoid", "origin": "접형골 큰날개, 익상돌기", "insertion": "하악경부, 턱관절 관절원판", "action": "턱 내밈, 턱 벌림 보조, 좌우운동", "note": "TMJ 기능장애에서 중요하게 봅니다.", "acu": "하관 ST7 주변 턱관절과 연결됩니다.", "id": "m100", "atlasNo": 4, "nerve": "가쪽날개근신경(lateral pterygoid n., V3)", "matchTerms": ["lateral pterygoid"], "nodeNames": ["Inferior_head_of_lateral_pterygoid_muscle.l_Generated_Mesh_From_X3D.464", "Inferior_head_of_lateral_pterygoid_muscle.r_Generated_Mesh_From_X3D.464", "Superior_head_of_lateral_pterygoid_muscle.l_Generated_Mesh_From_X3D.174", "Superior_head_of_lateral_pterygoid_muscle.r_Generated_Mesh_From_X3D.174"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 2, "ko": "안륜근", "en": "Orbicularis oculi", "origin": "안와 주변 뼈와 인대", "insertion": "눈꺼풀 피부", "action": "눈 감기", "note": "안면신경 기능과 연결됩니다.", "acu": "정명 BL1, 찬죽 BL2 주변 안면부 구조와 연결됩니다.", "id": "m101", "atlasNo": 5, "nerve": "얼굴신경(facial n., CN VII)", "matchTerms": ["orbicularis oculi"], "nodeNames": ["Orbital_part_of_orbicularis_oculi.l_Generated_Mesh_From_X3D.310", "Orbital_part_of_orbicularis_oculi.r_Generated_Mesh_From_X3D.310", "Palpebral_part_of_orbicularis_oculi.l_Generated_Mesh_From_X3D.304", "Palpebral_part_of_orbicularis_oculi.r_Generated_Mesh_From_X3D.304"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 2, "ko": "구륜근", "en": "Orbicularis oris", "origin": "상악골·하악골 주변, 입술 피부", "insertion": "입술", "action": "입 다물기, 입술 오므리기", "note": "안면마비, 입술 움직임과 연결됩니다.", "acu": "지창 ST4, 승장 CV24 주변과 연결됩니다.", "id": "m102", "atlasNo": 6, "nerve": "얼굴신경(facial n., CN VII)", "matchTerms": ["orbicularis oris"], "nodeNames": ["Orbicularis_oris.l_Generated_Mesh_From_X3D.312", "Orbicularis_oris.r_Generated_Mesh_From_X3D.312"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 2, "ko": "협근", "en": "Buccinator", "origin": "상악골·하악골 치조부, 익돌하악봉선", "insertion": "구각, 구륜근", "action": "볼 압박, 저작 보조", "note": "음식물이 볼에 끼지 않도록 도와줍니다.", "acu": "협거 ST6, 지창 ST4 주변과 연결됩니다.", "id": "m103", "atlasNo": 7, "nerve": "얼굴신경(facial n., CN VII)", "matchTerms": ["buccinator", "bucinator"], "nodeNames": ["Bucinator.l_Generated_Mesh_From_X3D.999", "Bucinator.r_Generated_Mesh_From_X3D.999"]}, {"part": "두경부", "section": "얼굴·저작근", "importance": 2, "ko": "전두근", "en": "Frontalis", "origin": "두피건막", "insertion": "눈썹 피부", "action": "눈썹 올림, 이마 주름", "note": "안면신경 기능 평가와 연결됩니다.", "acu": "양백 GB14, 인당 EX-HN3 주변과 연결됩니다.", "id": "m104", "atlasNo": 8, "nerve": "얼굴신경(facial n., CN VII)", "matchTerms": ["frontalis", "frontal belly of epicranius"], "nodeNames": ["Frontalis.l_Generated_Mesh_From_X3D.491", "Frontalis.r_Generated_Mesh_From_X3D.491"]}];
+const SECTION_ORDER = ["어깨·견갑부", "상완", "전완 전면", "전완 후면", "손", "둔부·고관절", "대퇴 전면", "대퇴 내측", "대퇴 후면", "하퇴 전면", "하퇴 외측", "하퇴 후면", "등·허리", "복부·호흡", "목", "얼굴·저작근"];
+const QUICK_SECTIONS = ["얼굴·저작근", "목", "어깨·견갑부", "상완", "전완 전면", "전완 후면", "손", "복부·호흡", "등·허리", "둔부·고관절", "대퇴 전면", "대퇴 내측", "대퇴 후면", "하퇴 전면", "하퇴 외측", "하퇴 후면"];
+const SECTION_DESC = {"어깨·견갑부": "견갑골과 상완골을 연결하는 회전근개, 삼각근, 광배근, 흉근 계열입니다.", "상완": "팔꿈치 굴곡·신전과 어깨 움직임에 관여하는 위팔 근육입니다.", "전완 전면": "손목·손가락 굴곡과 회내에 관여하는 전완 굴근군입니다.", "전완 후면": "손목·손가락 신전과 회외에 관여하는 전완 신근군입니다.", "손": "엄지·새끼손가락·중수골 사이 움직임을 담당하는 손 안쪽 근육입니다.", "둔부·고관절": "고관절 신전·외전·외회전과 골반 안정성에 중요한 근육입니다.", "대퇴 전면": "무릎 신전과 고관절 굴곡을 중심으로 하는 전면 허벅지 근육입니다.", "대퇴 내측": "고관절 내전과 골반 안정성에 관여하는 내전근군입니다.", "대퇴 후면": "고관절 신전과 무릎 굴곡을 담당하는 햄스트링 계열입니다.", "하퇴 전면": "발등굽힘과 발가락 신전에 관여하는 정강이 앞쪽 근육입니다.", "하퇴 외측": "발의 외번과 발목 안정성에 관여하는 비골근군입니다.", "하퇴 후면": "발바닥굽힘과 무릎 굴곡, 발 아치 안정성에 중요한 종아리 뒤쪽 근육입니다.", "등·허리": "척추 신전·회전·측굴과 자세 유지에 관여하는 등·허리 근육입니다.", "복부·호흡": "몸통 굴곡·회전·복압 조절과 호흡에 관여하는 근육입니다.", "목": "목 굴곡·신전·회전과 경추 안정성에 관여하는 목 근육입니다.", "얼굴·저작근": "저작운동과 표정근 기능을 담당하는 두경부 근육입니다."};
+const SECTION_ICONS = {"얼굴·저작근": "🧠", "목": "🦒", "어깨·견갑부": "🏋️", "상완": "💪", "전완 전면": "🫲", "전완 후면": "🫱", "손": "✋", "복부·호흡": "🫁", "등·허리": "🧍", "둔부·고관절": "🦴", "대퇴 전면": "🦵", "대퇴 내측": "↘️", "대퇴 후면": "↙️", "하퇴 전면": "🦿", "하퇴 외측": "↔️", "하퇴 후면": "🦶"};
+const BIG_GROUP_ORDER = ["전체","머리","몸통","상지","하지"];
+const BIG_GROUP_ICONS = {"전체":"🧍","머리":"🧠","몸통":"🫁","상지":"💪","하지":"🦵"};
+const BIG_GROUPS = {
+  "머리": ["얼굴·저작근","목"],
+  "몸통": ["등·허리","복부·호흡"],
+  "상지": ["어깨·견갑부","상완","전완 전면","전완 후면","손"],
+  "하지": ["둔부·고관절","대퇴 전면","대퇴 내측","대퇴 후면","하퇴 전면","하퇴 외측","하퇴 후면"]
+};
+const BIG_GROUP_DESC = {
+  "전체": "전체 모드입니다. 모든 부위의 근육을 볼 수 있고 클릭도 전체 기준으로 동작합니다.",
+  "머리": "얼굴·저작근과 목 근육을 묶은 영역입니다.",
+  "몸통": "등·허리, 복부·호흡 근육을 묶은 영역입니다.",
+  "상지": "어깨·견갑부, 상완, 전완, 손 근육을 묶은 영역입니다.",
+  "하지": "둔부·고관절, 대퇴, 하퇴 근육을 묶은 영역입니다."
+};
+const DEFAULT_SECTION = "전체";
+const DEFAULT_MUSCLE = "m001";
+
+const state = {section:DEFAULT_SECTION, selectedMuscleId:DEFAULT_MUSCLE, part:"전체", importance:0, mode:"card", query:"", isolate:false, speedMode:true, view:"front", theme:"dark", filtered:MUSCLES};
+const $=(s)=>document.querySelector(s); const $$=(s)=>Array.from(document.querySelectorAll(s));
+const muscleMap=Object.fromEntries(MUSCLES.map(m=>[m.id,m]));
+const sectionMap=MUSCLES.reduce((acc,m)=>{(acc[m.section] ||= []).push(m);return acc;},{});
+function stars(n){return "★".repeat(n)+"☆".repeat(3-n)}
+function escapeHtml(str){return (str||"").replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function normalize(s){return (s||"").toString().toLowerCase().replace(/\s+/g,"")}
+function groupBy(arr,key){return arr.reduce((acc,item)=>{(acc[item[key]] ||= []).push(item);return acc},{})}
+function currentSectionMuscles(){return state.section==="전체"?MUSCLES:MUSCLES.filter(m=>(BIG_GROUPS[state.section]||[]).includes(m.section))}
+
+let scene, camera, renderer, controls, model;
+let pointerIsDown=false, dragMoved=false, dragStartX=0, dragStartY=0;
+let allMeshes=[], objectByName={}, muscleMeshes={}, meshToMuscleIds=new Map();
+let labelEls=new Map();
+let raycaster=new THREE.Raycaster();
+let pointer=new THREE.Vector2();
+
+initUI();
+initThree();
+
+function initUI(){
+  const box=$("#sectionButtons");
+  BIG_GROUP_ORDER.forEach(group=>{
+    const arr = group==="전체" ? MUSCLES : MUSCLES.filter(m=>BIG_GROUPS[group].includes(m.section));
+    const count=arr.length;
+    const matched=arr.filter(m=>m.nodeNames && m.nodeNames.length).length;
+    const b=document.createElement("button");
+    b.className="section-btn"; b.dataset.section=group;
+    b.innerHTML=`<span class="section-icon">${BIG_GROUP_ICONS[group]||"•"}</span><span><span class="section-name">${escapeHtml(group)}</span><span class="section-count">${count}개 근육 · 모델매칭 ${matched}개</span></span>`;
+    b.addEventListener("click",()=>selectSection(group));
+    box.appendChild(b);
+  });
+  [...new Set(MUSCLES.map(m=>m.part))].forEach(part=>{const b=document.createElement("button");b.dataset.part=part;b.textContent=part;$("#partFilters").appendChild(b)});
+  $("#frontView").addEventListener("click",()=>setView("front")); $("#frontViewSide").addEventListener("click",()=>setView("front"));
+  $("#backView").addEventListener("click",()=>setView("back")); $("#backViewSide").addEventListener("click",()=>setView("back"));
+  $("#fitBtn").addEventListener("click",fitCamera);
+  $("#isolateBtn").addEventListener("click",()=>{state.isolate=!state.isolate;$("#isolateBtn").classList.toggle("active",state.isolate);applyMaterials();});
+  $("#speedBtn").addEventListener("click",()=>{state.speedMode=!state.speedMode;$("#speedBtn").classList.toggle("active",state.speedMode);applyMaterials();});
+  $("#themeBtn").addEventListener("click",()=>toggleTheme());
+  $("#printTop").addEventListener("click",()=>window.print()); $("#printBtn").addEventListener("click",()=>window.print());
+  $("#search").addEventListener("input",e=>{state.query=e.target.value;renderDatabase();});
+  $("#resetBtn").addEventListener("click",()=>{state.query="";state.part="전체";state.importance=0;state.mode="card";$("#search").value="";setActive("#partFilters button","data-part","전체");setActive("#importanceFilters button","data-importance","0");setActive("#modeFilters button","data-mode","card");renderDatabase();});
+  $("#partFilters").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;state.part=e.target.dataset.part;setActive("#partFilters button","data-part",state.part);renderDatabase();});
+  $("#importanceFilters").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;state.importance=Number(e.target.dataset.importance);setActive("#importanceFilters button","data-importance",String(state.importance));renderDatabase();});
+  $("#modeFilters").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;state.mode=e.target.dataset.mode;setActive("#modeFilters button","data-mode",state.mode);renderDatabase();});
+  $("#newQuizBtn").addEventListener("click",makeQuiz);
+  renderSectionState(); renderFocusCard(); renderDatabase();
+}
+function setActive(selector,attr,value){$$(selector).forEach(b=>b.classList.toggle("active",b.getAttribute(attr)===value))}
+function updateSceneTheme(){
+  if(!scene) return;
+  scene.background = new THREE.Color(state.theme==="light" ? 0xeaf2fb : 0x05080d);
+}
+function toggleTheme(){
+  state.theme = state.theme==="dark" ? "light" : "dark";
+  document.body.classList.toggle("light-theme", state.theme==="light");
+  const btn = $("#themeBtn");
+  if(btn) btn.textContent = state.theme==="light" ? "다크모드" : "라이트모드";
+  updateSceneTheme();
+  applyMaterials();
+}
+function initThree(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(state.theme==="light" ? 0xeaf2fb : 0x05080d);
+  const canvas=$("#threeCanvas");
+  renderer=new THREE.WebGLRenderer({canvas, antialias:false, alpha:false, powerPreference:"high-performance"});
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  camera=new THREE.PerspectiveCamera(35,1,0.01,1000);
+  camera.position.set(0,1.35,4.2);
+  controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=false;
+  controls.target.set(0,1.1,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x313844,2.55));
+
+  // Balanced anatomy lighting:
+  // front key + back key + side fills so posterior muscles are not buried in shadow.
+  const keyFront=new THREE.DirectionalLight(0xffffff,2.05);
+  keyFront.position.set(3,4,5);
+  scene.add(keyFront);
+
+  const keyBack=new THREE.DirectionalLight(0xffffff,2.15);
+  keyBack.position.set(-2.5,3.5,-5);
+  scene.add(keyBack);
+
+  const backFill=new THREE.DirectionalLight(0xd8ecff,1.15);
+  backFill.position.set(2,2.5,-4);
+  scene.add(backFill);
+
+  const leftFill=new THREE.DirectionalLight(0xffffff,0.75);
+  leftFill.position.set(-4,2,1.5);
+  scene.add(leftFill);
+
+  const rightFill=new THREE.DirectionalLight(0xffffff,0.75);
+  rightFill.position.set(4,2,1.5);
+  scene.add(rightFill);
+  renderer.domElement.addEventListener("pointerdown",(event)=>{
+    pointerIsDown=true;
+    dragMoved=false;
+    dragStartX=event.clientX;
+    dragStartY=event.clientY;
+  });
+  renderer.domElement.addEventListener("pointermove",(event)=>{
+    if(!pointerIsDown) return;
+    const dx=event.clientX-dragStartX;
+    const dy=event.clientY-dragStartY;
+    if((dx*dx + dy*dy) > 36) dragMoved=true; // 6px threshold
+  });
+  renderer.domElement.addEventListener("pointerup",()=>{
+    pointerIsDown=false;
+  });
+  renderer.domElement.addEventListener("pointerleave",()=>{
+    pointerIsDown=false;
+  });
+  renderer.domElement.addEventListener("click",onCanvasClick);
+  window.addEventListener("resize",resize);
+  resize();
+
+  const loader=new GLTFLoader();
+  loader.load(MODEL_URI,(gltf)=>{
+    model=gltf.scene;
+    scene.add(model);
+    prepareModel();
+    fitCamera();
+    $("#bar").style.width="100%";
+    $("#loading").style.display="none";
+    $("#viewerDesc").textContent = "모델 로딩 완료 · 근육 라벨이나 모델을 클릭하세요.";
+    selectMuscle(state.selectedMuscleId);
+    setView("front");
+    setTimeout(()=>{ renderLabels(); applyMaterials(); }, 250);
+  },(xhr)=>{
+    if(xhr.total){
+      const p=Math.round(xhr.loaded/xhr.total*100);
+      $("#bar").style.width=p+"%";
+      $("#loadingText").textContent=`${p}% 로딩 중`;
+    }else{
+      $("#loadingText").textContent="내장 모델 파싱 중...";
+    }
+  },(err)=>{
+    $("#loadingText").textContent="모델 로딩 실패: 브라우저 메모리 또는 Three.js CDN 문제를 확인해 주세요.";
+    console.error(err);
+  });
+  animate();
+}
+
+function setupGlbInput(){
+  const input = $("#glbInput");
+  if(!input) return;
+  input.addEventListener("change", async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    $("#loading").style.display="block";
+    $("#loadingText").textContent=`${file.name} 읽는 중...`;
+    $("#bar").style.width="20%";
+    try{
+      const arrayBuffer = await file.arrayBuffer();
+      $("#bar").style.width="55%";
+      $("#loadingText").textContent="Three.js에서 GLB 파싱 중...";
+      loadArrayBuffer(arrayBuffer);
+    }catch(err){
+      $("#loadingText").textContent="파일 읽기 실패: GLB 파일을 다시 선택해 주세요.";
+      console.error(err);
+    }
+  });
+}
+function loadArrayBuffer(arrayBuffer){
+  const loader = new GLTFLoader();
+  loader.parse(arrayBuffer, "", (gltf)=>{
+    if(model){
+      scene.remove(model);
+      allMeshes=[]; objectByName={}; muscleMeshes={}; meshToMuscleIds=new Map();
+    }
+    model=gltf.scene;
+    scene.add(model);
+    prepareModel();
+    fitCamera();
+    $("#bar").style.width="100%";
+    $("#loading").style.display="none";
+    $("#viewerDesc").textContent = "모델 로딩 완료 · 근육 라벨이나 모델을 클릭하세요.";
+    selectMuscle(state.selectedMuscleId);
+    setView("front");
+  }, (err)=>{
+    $("#loadingText").textContent="GLB 파싱 실패: export 설정이나 파일 손상을 확인해 주세요.";
+    console.error(err);
+  });
+}
+
+function resize(){
+  const wrap=document.querySelector(".viewer");
+  const w=wrap.clientWidth, h=wrap.clientHeight;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+function prepareModel(){
+  objectByName={}; allMeshes=[];
+  model.traverse(o=>{
+    if(o.name) objectByName[o.name]=o;
+    if(o.isMesh){
+      allMeshes.push(o);
+      o.geometry.computeBoundingBox();
+      if(Array.isArray(o.material)){
+        o.material=o.material.map(mat=>mat.clone());
+        o.userData.baseMaterials=o.material.map(mat=>mat.clone());
+      }else{
+        o.material=o.material.clone();
+        o.userData.baseMaterials=[o.material.clone()];
+      }
+      o.castShadow=true; o.receiveShadow=true;
+    }
+  });
+  const box=new THREE.Box3().setFromObject(model);
+  const center=box.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  const box2=new THREE.Box3().setFromObject(model);
+  const size=box2.getSize(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z);
+  const scale=3.2/maxDim;
+  model.scale.setScalar(scale);
+  buildMuscleMeshMap();
+  if(!allMeshes.length){
+    $("#loading").style.display="block";
+    $("#loadingText").textContent="GLB는 읽혔지만 mesh가 없습니다. Export 설정에서 Visible Objects를 확인해 주세요.";
+  }
+}
+function runtimeNameNorm(s){
+  return (s||"").toString().toLowerCase()
+    .replace(/_generated_mesh_from_x3d_?\d*/g," ")
+    .replace(/\.(l|r)\b/g," ")
+    .replace(/_(l|r)\b/g," ")
+    .replace(/[._\-]+/g," ")
+    .replace(/[^a-z0-9]+/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function collectMeshesFromObject(obj, meshes){
+  if(!obj) return;
+  obj.traverse(child=>{
+    if(child.isMesh && !meshes.includes(child)) meshes.push(child);
+  });
+}
+function buildMuscleMeshMap(){
+  muscleMeshes={}; meshToMuscleIds=new Map();
+
+  const runtimeObjects=[];
+  model.traverse(o=>{
+    if(o.name){
+      runtimeObjects.push({ name:o.name, norm:runtimeNameNorm(o.name), obj:o });
+    }
+  });
+
+  MUSCLES.forEach(m=>{
+    const meshes=[];
+    const exactTargets = m.nodeNames || [];
+    const fuzzyTargets = [...(m.nodeNames||[]), ...(m.matchTerms||[])]
+      .map(runtimeNameNorm)
+      .filter(Boolean);
+
+    // 1) Exact match first
+    exactTargets.forEach(name=>{
+      collectMeshesFromObject(objectByName[name], meshes);
+    });
+
+    // 2) Runtime normalized match.
+    // Three.js sometimes sanitizes GLB node names, so exact string matching can fail.
+    runtimeObjects.forEach(item=>{
+      let ok=false;
+      for(const target of fuzzyTargets){
+        if(!target) continue;
+        const words = target.split(" ").filter(w=>w.length>1 && w!=="muscle" && w!=="muscles");
+        if(!words.length) continue;
+        if(item.norm === target || item.norm.includes(target) || words.every(w=>item.norm.includes(w))){
+          ok=true; break;
+        }
+      }
+      if(ok) collectMeshesFromObject(item.obj, meshes);
+    });
+
+    muscleMeshes[m.id]=meshes;
+    meshes.forEach(mesh=>{
+      if(!meshToMuscleIds.has(mesh.uuid)) meshToMuscleIds.set(mesh.uuid,[]);
+      meshToMuscleIds.get(mesh.uuid).push(m.id);
+    });
+  });
+
+  const mappedCount = MUSCLES.filter(m=>(muscleMeshes[m.id]||[]).length).length;
+  console.log("[Myology Atlas] runtime mapped muscles:", mappedCount, "/", MUSCLES.length);
+}
+function fitCamera(){
+  if(!model) return;
+  const box=new THREE.Box3().setFromObject(model);
+  const center=box.getCenter(new THREE.Vector3());
+  const size=box.getSize(new THREE.Vector3());
+  controls.target.copy(center);
+  const maxDim=Math.max(size.x,size.y,size.z);
+  camera.position.set(0,center.y,maxDim*1.85);
+  camera.near=maxDim/100; camera.far=maxDim*100; camera.updateProjectionMatrix();
+  controls.update();
+}
+function setView(v){
+  state.view=v;
+  if(!model) return;
+  $("#frontView").classList.toggle("active",v==="front"); $("#backView").classList.toggle("active",v==="back");
+  $("#frontViewSide").classList.toggle("active",v==="front"); $("#backViewSide").classList.toggle("active",v==="back");
+  const box=new THREE.Box3().setFromObject(model);
+  const center=box.getCenter(new THREE.Vector3());
+  const size=box.getSize(new THREE.Vector3());
+  const dist=Math.max(size.x,size.y,size.z)*1.85;
+  camera.position.set(0,center.y,v==="front"?dist:-dist);
+  controls.target.copy(center); controls.update();
+}
+function selectSection(sec){
+  state.section=sec;
+  const arr=currentSectionMuscles();
+  const firstMatched=arr.find(m=>(m.nodeNames||[]).length) || arr[0];
+  if(firstMatched) state.selectedMuscleId=firstMatched.id;
+  renderSectionState(); renderLabels(); renderFocusCard(); applyMaterials(); renderDatabase();
+}
+function getMuscleById(id){return muscleMap[id] || MUSCLES.find(m=>m.id===id)}
+window.selectMuscleById=(id)=>{
+  const m=getMuscleById(id); if(!m) return;
+  state.selectedMuscleId=id;
+  if(state.section !== "전체" && !(BIG_GROUPS[state.section]||[]).includes(m.section)){
+    const found = BIG_GROUP_ORDER.find(g => g !== "전체" && (BIG_GROUPS[g]||[]).includes(m.section));
+    if(found) state.section = found;
+  }
+  renderSectionState(); renderLabels(); renderFocusCard(); applyMaterials(); renderDatabase();
+};
+function selectMuscle(id){ window.selectMuscleById(id); }
+function renderSectionState(){
+  $$(".section-btn").forEach(b=>b.classList.toggle("active",b.dataset.section===state.section));
+  $("#viewerTitle").textContent=(state.section==="전체"?"전체 근육":state.section+" 근육");
+  $("#viewerDesc").textContent=((BIG_GROUP_DESC[state.section]||"")+" · 라벨이나 모델을 클릭하세요.");
+}
+function selectedMuscle(){return muscleMap[state.selectedMuscleId]||MUSCLES[0]}
+function renderFocusCard(){
+  const m=selectedMuscle();
+  const sectionMuscles=currentSectionMuscles();
+  $("#focusCard").innerHTML=`
+    <div class="focus-top">
+      <div class="focus-title-row">
+        <div><div class="focus-ko">${escapeHtml(m.ko)}</div><div class="focus-en">${escapeHtml(m.en)}</div>
+          <div class="focus-meta"><span class="badge">${escapeHtml(m.part)}</span><span class="badge">${escapeHtml(m.section)}</span><span class="badge">모델 오브젝트 ${m.nodeNames?.length||0}개</span></div>
+        </div><div class="stars">${stars(m.importance)}</div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info action"><strong>기능 Action</strong>${escapeHtml(m.action)}</div>
+      <div class="info origin"><strong>기시 Origin</strong>${escapeHtml(m.origin)}</div>
+      <div class="info insertion"><strong>정지 Insertion</strong>${escapeHtml(m.insertion)}</div>
+      <div class="info nerve"><strong>지배신경 Innervation</strong>${escapeHtml(m.nerve)}</div>
+      <div class="info note"><strong>임상 포인트</strong>${escapeHtml(m.note)}</div>
+      <div class="info acu"><strong>침구 연계</strong>${escapeHtml(m.acu)}</div>
+    </div>
+    <div class="ref-title">현재 부위의 세부 근육</div>
+    <div class="name-list">${sectionMuscles.map(x=>`<button class="name-item ${x.id===m.id?'active':''}" data-id="${x.id}"><span class="no-dot">${escapeHtml(String(x.atlasNo||"-"))}</span><span><b>${escapeHtml(x.ko)}</b><br><small>${escapeHtml(x.en)} · 모델 ${x.nodeNames?.length||0}</small></span></button>`).join("")}</div>`;
+  $$(".name-item").forEach(b=>b.addEventListener("click",()=>selectMuscle(b.dataset.id)));
+}
+function applyMaterials(){
+  if(!model) return;
+  const visibleSectionMuscles = currentSectionMuscles();
+  const sectionIds=new Set(visibleSectionMuscles.map(m=>m.id));
+  const selectedSet=new Set(muscleMeshes[state.selectedMuscleId]?.map(x=>x.uuid)||[]);
+  const sectionSet=new Set();
+  visibleSectionMuscles.forEach(m=>(muscleMeshes[m.id]||[]).forEach(mesh=>sectionSet.add(mesh.uuid)));
+  allMeshes.forEach(mesh=>{
+    const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+    const bases=mesh.userData.baseMaterials||mats;
+    const isSelected=selectedSet.has(mesh.uuid);
+    const isSection=sectionSet.has(mesh.uuid);
+    mats.forEach((mat,i)=>{
+      const base=bases[i]||bases[0];
+      if(base && base.color) mat.color.copy(base.color);
+      mat.transparent=true;
+      mat.depthWrite=false;
+      mat.emissive = mat.emissive || new THREE.Color(0,0,0);
+      mat.emissive.setHex(0x000000);
+      if(base && base.color && mat.color) mat.color.copy(base.color);
+      if(base && base.emissive && mat.emissive) mat.emissive.copy(base.emissive);
+      if("emissiveIntensity" in mat) mat.emissiveIntensity = 0.0;
+      if("roughness" in mat && "roughness" in base) mat.roughness = base.roughness;
+      if("metalness" in mat && "metalness" in base) mat.metalness = base.metalness;
+
+      const isFullBody = state.section==="전체";
+      if(isSelected){
+        mesh.visible = true;
+        mat.transparent = false;
+        mat.opacity = 1.0;
+        mat.depthWrite = true;
+        if("emissiveIntensity" in mat) mat.emissiveIntensity = state.view==="back" ? 0.08 : 0.04;
+      }else if(isSection){
+        // Surrounding muscles stay visible but clearly secondary.
+        mesh.visible = !state.isolate;
+        mat.transparent = true;
+        mat.opacity = isFullBody ? (state.view==="back" ? 0.30 : 0.26) : (state.view==="back" ? 0.19 : 0.16);
+        mat.depthWrite = false;
+        if("emissiveIntensity" in mat) mat.emissiveIntensity = 0.0;
+      }else{
+        // Full body mode still shows all muscles, but weaker.
+        mesh.visible = isFullBody ? true : (!state.speedMode && !state.isolate);
+        mat.transparent = true;
+        mat.opacity = isFullBody ? (state.view==="back" ? 0.16 : 0.13) : (state.view==="back" ? 0.09 : 0.07);
+        mat.depthWrite = false;
+        if("emissiveIntensity" in mat) mat.emissiveIntensity = 0.0;
+      }
+    });
+  });
+}
+function renderLabels(){
+  const layer=$("#labelLayer"); layer.innerHTML=""; labelEls.clear();
+  const arr=currentSectionMuscles().filter(m=>(muscleMeshes[m.id]||[]).length);
+  const title=document.createElement("div");
+  title.className="label-rail-title";
+  title.textContent="현재 부위 세부 근육";
+  layer.appendChild(title);
+  if(!arr.length){
+    layer.innerHTML += `<div class="empty" style="background:rgba(0,0,0,.45);border-radius:14px;padding:16px;">이 부위의 라벨 목록을 만들지 못했습니다.<br>다른 부위를 눌러보세요.</div>`;
+    return;
+  }
+  arr.forEach(m=>{
+    const el=document.createElement("button");
+    el.className="hotspot"+(m.id===state.selectedMuscleId?" active":"");
+    el.dataset.id=m.id;
+    el.innerHTML=`<span class="dot"></span><div class="ko">${escapeHtml(m.ko)}</div><div class="en">${escapeHtml(m.en)}</div>`;
+    el.addEventListener("click",()=>selectMuscle(m.id));
+    layer.appendChild(el);
+    labelEls.set(m.id,el);
+  });
+}
+function updateLabels(){
+  labelEls.forEach((el,id)=>{
+    el.classList.toggle("active",id===state.selectedMuscleId);
+  });
+}
+function onCanvasClick(event){
+  // If the user was rotating/panning the model, do not treat mouseup as a selection click.
+  if(dragMoved){
+    dragMoved=false;
+    return;
+  }
+
+  if(!model) return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(allMeshes.filter(m=>m.visible),true);
+  if(!hits.length) return;
+
+  for(const hit of hits){
+    const mesh=hit.object;
+    const ids=meshToMuscleIds.get(mesh.uuid);
+    if(!ids || !ids.length) continue;
+
+    const allowed = state.section==="전체"
+      ? ids
+      : ids.filter(id => (muscleMap[id] && (BIG_GROUPS[state.section]||[]).includes(muscleMap[id].section)));
+    if(!allowed.length) continue;
+
+    // Prefer specific muscles over broad group items.
+    allowed.sort((a,b)=>{
+      const groupA = a==="m077" ? 1 : 0;
+      const groupB = b==="m077" ? 1 : 0;
+      if(groupA !== groupB) return groupA - groupB;
+      const lenA = (muscleMap[a]?.nodeNames || []).length;
+      const lenB = (muscleMap[b]?.nodeNames || []).length;
+      return lenA - lenB;
+    });
+
+    selectMuscle(allowed[0]);
+    return;
+  }
+}
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  updateLabels();
+  renderer.render(scene,camera);
+}
+function filterMuscles(){const q=normalize(state.query);return MUSCLES.filter(m=>{const partOk=state.part==="전체"||m.part===state.part;const impOk=state.importance===0||m.importance>=state.importance;const hay=normalize([m.part,m.section,m.ko,m.en,m.origin,m.insertion,m.action,m.note,m.acu,m.nerve,String(m.atlasNo)].join(" "));const qOk=!q||hay.includes(q);return partOk&&impOk&&qOk;});}
+function renderDatabase(){state.filtered=filterMuscles();$("#visibleCount").textContent=state.filtered.length;$("#quizPanel").classList.toggle("active",state.mode==="quiz");$("#cardView").classList.toggle("mode-hidden",state.mode!=="card");$("#tableView").classList.toggle("active",state.mode==="table");if(state.mode==="card")renderCards();if(state.mode==="table")renderTable();if(state.mode==="quiz")makeQuiz();}
+function renderCards(){
+  const container=$("#cardView");container.innerHTML="";
+  if(!state.filtered.length){container.innerHTML='<div class="empty">검색 결과가 없습니다.</div>';return;}
+  const groups=groupBy(state.filtered,"section");
+  SECTION_ORDER.filter(s=>groups[s]).forEach(section=>{
+    const block=document.createElement("section");block.className="section-block";block.innerHTML=`<h2 class="section-title">${escapeHtml(section)}</h2>`;
+    const cards=document.createElement("div");cards.className="cards";
+    groups[section].forEach(m=>{
+      const card=document.createElement("article");card.className="small-card"+(m.id===state.selectedMuscleId?" selected":"");
+      card.innerHTML=`<div class="small-card-head"><div class="small-card-title">${escapeHtml(m.ko)}</div><div class="small-card-en">${escapeHtml(m.en)}</div><div class="core-action"><b>기능</b> · ${escapeHtml(m.action)}</div></div><div class="small-card-body"><div class="info origin"><strong>기시</strong>${escapeHtml(m.origin)}</div><div class="info insertion"><strong>정지</strong>${escapeHtml(m.insertion)}</div><div class="info nerve"><strong>신경</strong>${escapeHtml(m.nerve)}</div></div>`;
+      card.addEventListener("click",()=>selectMuscle(m.id)); cards.appendChild(card);
+    });
+    block.appendChild(cards); container.appendChild(block);
+  });
+}
+function renderTable(){const body=$("#tableBody");body.innerHTML="";if(!state.filtered.length){body.innerHTML='<tr><td colspan="10">검색 결과가 없습니다.</td></tr>';return;}state.filtered.forEach(m=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${escapeHtml(m.part)}</td><td>${escapeHtml(m.section)}</td><td>${stars(m.importance)}</td><td><b>${escapeHtml(m.ko)}</b></td><td>${escapeHtml(m.en)}</td><td>${escapeHtml(String(m.nodeNames?.length||0))}</td><td>${escapeHtml(m.nerve)}</td><td>${escapeHtml(m.origin)}</td><td>${escapeHtml(m.insertion)}</td><td>${escapeHtml(m.action)}</td>`;body.appendChild(tr);});}
+function makeQuiz(){const list=state.filtered.length?state.filtered:MUSCLES;const m=list[Math.floor(Math.random()*list.length)];const types=[{label:"기시",key:"origin"},{label:"정지",key:"insertion"},{label:"기능",key:"action"},{label:"지배신경",key:"nerve"},{label:"모델 매칭 수",key:"nodeNames"}];const t=types[Math.floor(Math.random()*types.length)];let ans=t.key==="nodeNames"?(m.nodeNames?.length||0):m[t.key];$("#quizCard").innerHTML=`<div class="quiz-q">${escapeHtml(m.ko)} (${escapeHtml(m.en)})의 <span style="color:var(--blue)">${t.label}</span>는?</div><button style="margin-top:12px" onclick="document.querySelector('.quiz-answer').classList.toggle('show')">정답 보기/가리기</button><div class="quiz-answer"><b>${t.label}</b> · ${escapeHtml(String(ans))}<br><span style="color:var(--muted)">섹션 · ${escapeHtml(m.section)} / 기능 · ${escapeHtml(m.action)}</span></div>`;}
+renderLabels(); applyMaterials();
+</script>
+</body>
+</html>
